@@ -1,7 +1,7 @@
 {
  "season": "2026",
  "week": 15,
- "updated": "2026-12-17T11:28:12.082Z",
+ "updated": "2026-12-17T11:39:42.869Z",
  "pts": {
   "1466": 11.41,
   "3451": 7.22,
@@ -63,5 +63,307 @@
   "CLE": 7.21,
   "DEN": 8.95,
   "JAX": 6.39
+ },
+ "info": {
+  "1466": [
+   "Travis Kelce",
+   "TE",
+   "KC"
+  ],
+  "3451": [
+   "Ka'imi Fairbairn",
+   "K",
+   "HOU"
+  ],
+  "4034": [
+   "Christian McCaffrey",
+   "RB",
+   "SF"
+  ],
+  "4046": [
+   "Patrick Mahomes",
+   "QB",
+   "KC"
+  ],
+  "4217": [
+   "George Kittle",
+   "TE",
+   "SF"
+  ],
+  "4983": [
+   "DJ Moore",
+   "WR",
+   "BUF"
+  ],
+  "4984": [
+   "Josh Allen",
+   "QB",
+   "BUF"
+  ],
+  "5119": [
+   "Jason Sanders",
+   "K",
+   "NYJ"
+  ],
+  "5844": [
+   "T.J. Hockenson",
+   "TE",
+   "MIN"
+  ],
+  "5850": [
+   "Josh Jacobs",
+   "RB",
+   "GB"
+  ],
+  "5967": [
+   "Tony Pollard",
+   "RB",
+   "TEN"
+  ],
+  "6083": [
+   "Matt Gay",
+   "K",
+   "LV"
+  ],
+  "6770": [
+   "Joe Burrow",
+   "QB",
+   "CIN"
+  ],
+  "6786": [
+   "CeeDee Lamb",
+   "WR",
+   "DAL"
+  ],
+  "6794": [
+   "Justin Jefferson",
+   "WR",
+   "MIN"
+  ],
+  "6801": [
+   "Tee Higgins",
+   "WR",
+   "CIN"
+  ],
+  "6804": [
+   "Jordan Love",
+   "QB",
+   "GB"
+  ],
+  "6813": [
+   "Jonathan Taylor",
+   "RB",
+   "IND"
+  ],
+  "7525": [
+   "DeVonta Smith",
+   "WR",
+   "PHI"
+  ],
+  "7547": [
+   "Amon-Ra St. Brown",
+   "WR",
+   "DET"
+  ],
+  "7553": [
+   "Kyle Pitts Sr.",
+   "TE",
+   "ATL"
+  ],
+  "7564": [
+   "Ja'Marr Chase",
+   "WR",
+   "CIN"
+  ],
+  "7569": [
+   "Nico Collins",
+   "WR",
+   "HOU"
+  ],
+  "7588": [
+   "Javonte Williams",
+   "RB",
+   "DAL"
+  ],
+  "7594": [
+   "Chuba Hubbard",
+   "RB",
+   "CAR"
+  ],
+  "7611": [
+   "Rhamondre Stevenson",
+   "RB",
+   "NE"
+  ],
+  "8112": [
+   "Drake London",
+   "WR",
+   "ATL"
+  ],
+  "8131": [
+   "Isaiah Likely",
+   "TE",
+   "NYG"
+  ],
+  "8134": [
+   "Khalil Shakir",
+   "WR",
+   "BUF"
+  ],
+  "8138": [
+   "James Cook III",
+   "RB",
+   "BUF"
+  ],
+  "8146": [
+   "Garrett Wilson",
+   "WR",
+   "NYJ"
+  ],
+  "8151": [
+   "Kenneth Walker III",
+   "RB",
+   "KC"
+  ],
+  "8167": [
+   "Christian Watson",
+   "WR",
+   "GB"
+  ],
+  "9221": [
+   "Jahmyr Gibbs",
+   "RB",
+   "DET"
+  ],
+  "9487": [
+   "Parker Washington",
+   "WR",
+   "JAX"
+  ],
+  "9488": [
+   "Jaxon Smith-Njigba",
+   "WR",
+   "SEA"
+  ],
+  "9509": [
+   "Bijan Robinson",
+   "RB",
+   "ATL"
+  ],
+  "9753": [
+   "Zach Charbonnet",
+   "RB",
+   "SEA"
+  ],
+  "9758": [
+   "C.J. Stroud",
+   "QB",
+   "HOU"
+  ],
+  "9997": [
+   "Zay Flowers",
+   "WR",
+   "BAL"
+  ],
+  "10859": [
+   "Sam LaPorta",
+   "TE",
+   "DET"
+  ],
+  "11539": [
+   "Jake Bates",
+   "K",
+   "DET"
+  ],
+  "11560": [
+   "Caleb Williams",
+   "QB",
+   "CHI"
+  ],
+  "11584": [
+   "Bucky Irving",
+   "RB",
+   "TB"
+  ],
+  "11586": [
+   "Blake Corum",
+   "RB",
+   "LAR"
+  ],
+  "11604": [
+   "Brock Bowers",
+   "TE",
+   "LV"
+  ],
+  "11620": [
+   "Rome Odunze",
+   "WR",
+   "CHI"
+  ],
+  "11635": [
+   "Ladd McConkey",
+   "WR",
+   "LAC"
+  ],
+  "11792": [
+   "Will Reichard",
+   "K",
+   "MIN"
+  ],
+  "12185": [
+   "Spencer Shrader",
+   "K",
+   "IND"
+  ],
+  "12501": [
+   "Matthew Golden",
+   "WR",
+   "GB"
+  ],
+  "12519": [
+   "Luther Burden III",
+   "WR",
+   "CHI"
+  ],
+  "12526": [
+   "Tetairoa McMillan",
+   "WR",
+   "CAR"
+  ],
+  "13279": [
+   "Carnell Tate",
+   "WR",
+   "TEN"
+  ],
+  "SF": [
+   "San Francisco 49ers",
+   "DEF",
+   "SF"
+  ],
+  "CHI": [
+   "Chicago Bears",
+   "DEF",
+   "CHI"
+  ],
+  "SEA": [
+   "Seattle Seahawks",
+   "DEF",
+   "SEA"
+  ],
+  "CLE": [
+   "Cleveland Browns",
+   "DEF",
+   "CLE"
+  ],
+  "DEN": [
+   "Denver Broncos",
+   "DEF",
+   "DEN"
+  ],
+  "JAX": [
+   "Jacksonville Jaguars",
+   "DEF",
+   "JAX"
+  ]
  }
 }
