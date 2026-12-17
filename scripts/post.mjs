@@ -237,4 +237,23 @@ const post = await ask(system, user);
 
 posts.push({ id: Date.now(), date: new Date().toISOString(), team: post.team ?? null, title: String(post.title).trim(), body: String(post.body).trim() });
 fs.writeFileSync(FILE, JSON.stringify(posts, null, 2) + '\n');
+
+// ---- Save Sleeper projections for this week's starters (the site uses these if it can't reach Sleeper directly) ----
+try {
+  if (inSeason && weeks[cur]) {
+    const sc = league.scoring_settings || {};
+    const r = await fetch(`https://api.sleeper.com/projections/nfl/${league.season}/${cur}?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K&position[]=DEF`);
+    if (r.ok) {
+      const arr = await r.json();
+      const want = new Set(weeks[cur].flatMap((x) => x.starters || []).filter((id) => id && id !== '0'));
+      const pts = {};
+      for (const x of arr) if (x && x.stats && want.has(x.player_id)) {
+        let t = 0; for (const k in sc) if (typeof x.stats[k] === 'number') t += x.stats[k] * sc[k];
+        pts[x.player_id] = Math.round(t * 100) / 100;
+      }
+      fs.writeFileSync('projections.json', JSON.stringify({ season: league.season, week: cur, updated: new Date().toISOString(), pts }, null, 1) + '\n');
+      console.log('Saved projections for', Object.keys(pts).length, 'starters');
+    }
+  }
+} catch (err) { console.log('Skipping projections:', err.message); }
 console.log('Posted:', post.title);
