@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Dam Chan Fam League</title>
-<meta name="claude:search" content="A playful fantasy football league home page for a six-team family league, with a playoff bracket, this week's matchups, standings shown as collectible trainer-style cards, and automatic weekly awards. Storm-red and black arcade styling with original cartoon creature mascots for each team. Explains football scoring in plain words for beginners.">
+<meta name="claude:search" content="A playful fantasy football league home page for a six-team family league, organized into tabs: a live news feed of short league posts, a playoff bracket, this week's matchups, standings shown as collectible trainer-style cards, and automatic weekly awards. Storm-red and black arcade styling with original cartoon creature mascots for each team. Explains football scoring in plain words for beginners.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -28,17 +28,21 @@ button{font:inherit;cursor:pointer}
 <style>
 .hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 85% 30%,rgba(0,0,0,.09) 0 8deg,transparent 8deg 22deg);pointer-events:none}
-.hero .wrap{position:relative;padding-top:22px;padding-bottom:34px}
+.hero .wrap{position:relative;padding-top:18px;padding-bottom:22px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .tag{background:var(--blk);color:var(--zap);font-weight:900;font-size:13px;padding:5px 11px;border-radius:99px}
 .hero h1{font-size:clamp(34px,7.5vw,64px);margin:18px 0 6px;text-shadow:4px 4px 0 var(--blk)}
 .sub{font-size:18px;font-weight:700;max-width:60ch}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-nav a{color:#fff;background:rgba(0,0,0,.28);padding:10px 14px;border-radius:10px;font-weight:900;text-decoration:none;font-size:15px}
-nav a:hover{background:var(--blk)}
-.bracket{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:14px;margin-top:26px;align-items:center}
+.tabs{position:sticky;top:0;z-index:5;background:var(--blk);box-shadow:0 3px 0 var(--red)}
+.tabs .wrap{padding-top:8px;padding-bottom:8px}
+nav{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;white-space:nowrap;color:#fff;background:#222228;padding:10px 12px;border-radius:10px;font-weight:900;text-decoration:none;font-size:clamp(13px,3.6vw,15px)}
+nav a:hover{background:#33333b}
+nav a[aria-current=page]{background:var(--red)}
+.bracket{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:14px;margin:18px 0 30px;align-items:center}
 .semi{display:grid;gap:14px}
-.bx{background:var(--blk);border-radius:16px;padding:12px;box-shadow:6px 6px 0 rgba(0,0,0,.35)}
+.bx{background:#222228;color:#fff;border-radius:16px;padding:12px;box-shadow:6px 6px 0 var(--red)}
 .bx b.lbl{display:block;font-family:Bungee;font-weight:400;font-size:13px;color:var(--zap);margin-bottom:6px}
 .side{display:flex;align-items:center;gap:10px;padding:6px 4px}
 .side svg{width:52px;height:52px;flex:none}
@@ -57,17 +61,32 @@ nav a:hover{background:var(--blk)}
   <div class="top"><span class="tag" id="status">Season 2026</span><span class="tag" id="asof"></span></div>
   <h1 id="lname">The Dam Chan Fam League</h1>
   <p class="sub" id="hsub">Playoffs are here. Four teams left, two wins from the trophy.</p>
-  <nav><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Awards</a><a href="#basics">Football 101</a></nav>
-  <div class="bracket">
-   <div class="semi" id="semis"></div>
-   <div class="final">
-    <svg class="cup" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 14h60v20c0 26-14 40-30 40S30 60 30 34z" fill="#141416"/><path d="M30 22H14c0 18 8 28 20 28M90 22h16c0 18-8 28-20 28" fill="none" stroke="#141416" stroke-width="7"/><path d="M52 72h16v16H52z" fill="#141416"/><rect x="34" y="88" width="52" height="14" rx="4" fill="#ce1126"/><path d="M60 26l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f"/></svg>
-    <h3>Championship</h3>
-    <p id="finalnote">Week 17 · semifinal winners meet here</p>
-   </div>
-  </div>
  </div>
 </header>
+<div class="tabs"><div class="wrap"><nav><a href="#live">Live</a><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Awards</a><a href="#basics">Football 101</a></nav></div></div>
+
+<style>
+#live .lede{margin-bottom:18px}
+.feed{display:grid;gap:14px;max-width:820px}
+.post{background:var(--card);border-radius:20px;padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;border-left:6px solid var(--red)}
+.post>svg{width:56px;height:56px}
+.post .meta{font-size:13px;font-weight:900;color:var(--red)}
+.post h3{font-size:clamp(19px,3.4vw,24px);margin:4px 0 8px}
+.post p{margin:0 0 10px}
+.post p:last-child{margin:0}
+.post.new{border-left-color:var(--zap);background:var(--blk);color:#fff}
+.post.new .meta{color:var(--zap)}
+.more{margin-top:14px;height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--red);background:none;color:var(--ink);font-weight:900}
+@media(max-width:520px){.post{grid-template-columns:1fr}.post>svg{width:44px;height:44px}}
+</style>
+<section id="live" class="pane">
+ <div class="wrap">
+  <h2>Live</h2>
+  <p class="lede">Fresh league news every 12 hours. Hot takes, playoff drama, and who needs to check their lineup.</p>
+  <div class="feed" id="feed"><p class="lede">Loading posts…</p></div>
+  <button class="more" id="more" type="button" hidden>Show older posts</button>
+ </div>
+</section>
 
 <style>
 #battles{background:var(--blk);color:#fff}
@@ -84,9 +103,18 @@ nav a:hover{background:var(--blk)}
 .row.win .hp i{background:#ff4d5e}
 .say{font-size:14px;color:#c9c9d2;margin:10px 0 0}
 </style>
-<section id="battles">
+<section id="battles" class="pane">
  <div class="wrap">
   <h2 id="bt">This week's battles</h2>
+  <div class="bracket">
+   <div class="semi" id="semis"></div>
+   <div class="final">
+    <svg class="cup" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 14h60v20c0 26-14 40-30 40S30 60 30 34z" fill="#141416"/><path d="M30 22H14c0 18 8 28 20 28M90 22h16c0 18-8 28-20 28" fill="none" stroke="#141416" stroke-width="7"/><path d="M52 72h16v16H52z" fill="#141416"/><rect x="34" y="88" width="52" height="14" rx="4" fill="#ce1126"/><path d="M60 26l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f"/></svg>
+    <h3>Championship</h3>
+    <p id="finalnote">Week 17 · semifinal winners meet here</p>
+   </div>
+  </div>
+
   <p class="lede" id="bl">Each team's players earn points for what they do in real NFL games. Whoever has more points when the last game ends on Monday night wins.</p>
   <div class="games" id="games"></div>
  </div>
@@ -110,7 +138,7 @@ nav a:hover{background:var(--blk)}
 .form .W{background:var(--red)}.form .L{background:#777783}
 .cut{font-size:13px;font-weight:900;color:var(--red);margin-top:8px}
 </style>
-<section id="standings">
+<section id="standings" class="pane">
  <div class="wrap">
   <h2>Standings</h2>
   <p class="lede">Teams are ranked by wins. If two teams have the same record, the one that scored more total points ranks higher. The top 4 made the playoffs.</p>
@@ -131,7 +159,7 @@ nav a:hover{background:var(--blk)}
 .a p{margin:0;font-size:14px;color:var(--mut)}
 .season h3{margin:34px 0 4px;font-size:22px}
 </style>
-<section id="awards">
+<section id="awards" class="pane">
  <div class="wrap">
   <h2>Weekly awards</h2>
   <p class="lede">Handed out automatically after every week. Tap a week to see who earned bragging rights, and who earned the shame.</p>
@@ -149,7 +177,7 @@ nav a:hover{background:var(--blk)}
 footer{background:var(--red);color:#fff;padding:22px 0;font-weight:700;font-size:14px}
 footer a{color:#fff}
 </style>
-<section id="basics">
+<section id="basics" class="pane">
  <div class="wrap">
   <h2>Football 101</h2>
   <p class="lede">No football knowledge needed. Here's everything you need to follow along.</p>
@@ -306,6 +334,29 @@ function season(D,T){
 }
 
 render(SNAP);
+
+// Tabs: one section at a time, remembered in the link (#live, #battles, ...)
+const TABS=['live','battles','standings','awards','basics'];
+function showTab(){const id=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'live';
+ document.querySelectorAll('.pane').forEach(s=>s.hidden=s.id!==id);
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id?'page':'false'));
+ const cur=document.querySelector('nav a[aria-current=page]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});}
+addEventListener('hashchange',()=>{showTab();scrollTo(0,0)});showTab();
+
+
+// Live posts: written every 12 hours by the GitHub job into posts.json
+const ago=d=>{const s=(Date.now()-new Date(d))/1e3;if(s<3600)return Math.max(1,Math.round(s/60))+' min ago';if(s<86400)return Math.round(s/3600)+' hr ago';return new Date(d).toLocaleDateString([], {month:'short',day:'numeric'})};
+let posts=[],shown=6;
+function drawPosts(){
+ const f=document.getElementById('feed');
+ if(!posts.length){f.innerHTML='<p class="lede">No posts yet. The first one lands soon.</p>';return}
+ f.innerHTML=posts.slice(0,shown).map((p,i)=>'<article class="post'+(i===0?' new':'')+'">'+mon(+p.team||((i%6)+1))+'<div><div class="meta">'+(i===0?'Latest · ':'')+esc(ago(p.date))+'</div><h3>'+esc(p.title)+'</h3>'+String(p.body).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim())+'</p>').join('')+'</div></article>').join('');
+ document.getElementById('more').hidden=posts.length<=shown;
+}
+document.getElementById('more').onclick=()=>{shown+=6;drawPosts()};
+async function loadPosts(){try{const r=await fetch('posts.json?t='+Date.now());if(!r.ok)throw 0;const d=await r.json();posts=(Array.isArray(d)?d:d.posts||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));drawPosts()}catch(e){document.getElementById('feed').innerHTML='<p class="lede">Posts couldn\'t load right now. Try again in a bit.</p>'}}
+loadPosts();setInterval(loadPosts,600000);
+
 
 // Live mode: works when the page is hosted on its own site. Inside Claude, the saved snapshot above is used.
 async function live(){
