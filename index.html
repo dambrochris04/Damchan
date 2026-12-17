@@ -36,6 +36,9 @@ section{padding:30px 0 44px}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .scroll{overflow-x:auto}
+#live .wrap,#pick .wrap,#bless .wrap,#pk .wrap{max-width:880px}
+@media(min-width:1000px){nav{justify-content:center}}
+@media(min-width:721px){.ice{left:0}}
 .db{background:var(--box);border:4px solid var(--edge);border-radius:12px;box-shadow:inset 0 0 0 3px var(--box),inset 0 0 0 6px var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:700}.stack td:empty{display:none}.stack td.n{text-align:start}.stack tr{padding-inline:12px;border-bottom:1px solid var(--line)}}
@@ -51,7 +54,7 @@ button{font:inherit;cursor:pointer}
 .tag{background:var(--red);color:#fff;font:700 13px "Pixelify Sans",monospace;padding:5px 10px;border-radius:6px}
 .tag.s{background:#fff;color:var(--blk)}
 .hero h1{font-size:clamp(34px,7.4vw,64px);margin:14px 0 14px;text-shadow:4px 4px 0 var(--red)}
-.say1{color:var(--ink);padding:14px 16px 16px;font-weight:700;font-size:17px;margin-bottom:22px;position:relative}
+.say1{color:var(--ink);padding:14px 16px 16px;font-weight:700;font-size:17px;margin-bottom:22px;position:relative;z-index:2}
 .say1::after{content:"";position:absolute;right:16px;bottom:9px;border:7px solid transparent;border-top-color:var(--red);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .arena{position:relative;height:250px}
