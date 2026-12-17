@@ -83,7 +83,7 @@ const angles = [
   'a fun stat or record from the season, explained simply',
   'a beginner-friendly football or fantasy tip tied to something happening in this league',
 ];
-const feed = posts.filter((x) => x.kind !== 'pick');
+const feed = posts.filter((x) => !x.kind);
 const angle = angles[feed.length % angles.length];
 const recent = feed.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 8)
   .map((p) => `- ${p.title}: ${String(p.body).slice(0, 160)}`).join('\n');
@@ -160,6 +160,43 @@ Reply with only JSON: {"pick": roster_id of the team Charmander picks (${a} or $
   posts.push({ id: Date.now() + 1, date: new Date().toISOString(), kind: 'pick', season: league.season, week: cur, label, a, b, pick: choice, title: String(pk.title).trim(), body: String(pk.body).trim() });
   console.log('Charmander picked:', team[choice]);
 } catch (err) { console.log('Skipping this run\'s pick:', err.message); }
+
+// ---- Psyduck's Blessing: once per week, a random team not in Charmander's game ----
+const thisPick = posts.find((x) => x.kind === 'pick' && String(x.season) === String(league.season) && +x.week === cur);
+const hasBless = posts.some((x) => x.kind === 'blessing' && String(x.season) === String(league.season) && +x.week === cur);
+if (inSeason && thisPick && !hasBless) try {
+  const lastBless = posts.filter((x) => x.kind === 'blessing').sort((x, y) => new Date(y.date) - new Date(x.date))[0];
+  let pool = Object.keys(team).map(Number).filter((id) => id !== +thisPick.a && id !== +thisPick.b);
+  if (pool.length > 1 && lastBless) pool = pool.filter((id) => id !== +lastBless.team);
+  if (!pool.length) pool = Object.keys(team).map(Number).filter((id) => id !== +thisPick.pick);
+  const id = pool[Math.floor(Math.random() * pool.length)];
+  const t = table.find((x) => x.id === id) || { w: 0, l: 0, t: 0, pf: 0 };
+  const games = t.w + t.l + t.t;
+  const r = rosters.find((x) => x.roster_id === id);
+  const g = curGames.find((q) => q[0].roster_id === id || q[1].roster_id === id);
+  const opp = g ? (g[0].roster_id === id ? g[1].roster_id : g[0].roster_id) : null;
+  const h2h = [];
+  if (opp) for (let w = 1; w <= done; w++) for (const q of pairs(w)) if ([q[0].roster_id, q[1].roster_id].sort().join() === [id, opp].sort().join()) h2h.push('week ' + w + ': ' + line(q));
+  let hi = null;
+  for (let w = 1; w <= done; w++) for (const x of weeks[w] || []) if (x.roster_id === id && (!hi || x.points > hi.p)) hi = { p: x.points, w };
+  const blessFacts = [
+    `Blessed team: ${team[id]} (managed by ${owner[id]}). Record ${t.w}-${t.l}${t.t ? '-' + t.t : ''}, ${t.pf.toFixed(1)} total points, average ${(games ? t.pf / games : 0).toFixed(1)} a week.`,
+    `All results this season (oldest to newest): ${(r && r.metadata && r.metadata.record) || 'unknown'}.`,
+    hi ? `Their best week: ${hi.p.toFixed(2)} in week ${hi.w}.` : '',
+    opp ? `This week (week ${cur}) they play ${team[opp]} (managed by ${owner[opp]}).` : `They have no game this week.`,
+    opp ? `Head to head with that opponent: ${h2h.join('; ') || 'they have not played yet'}.` : '',
+  ].filter(Boolean).join('\n');
+  const bl = await ask(system, `Write this week's "Psyduck's Blessing": Psyduck, a puzzled duck whose psychic powers only kick in when its headache gets really bad, chooses one team and sends them silly supernatural blessings for this week. About 200 words (180-220), in 3-5 short paragraphs separated by blank lines, written about Psyduck in the third person. Mix real facts about the team's season with funny, magical blessings, and keep it warm and family-friendly. Don't talk about Charmander.
+
+${blessFacts}
+
+Full league data:
+${facts}
+
+Reply with only JSON: {"title": "short headline under 50 characters", "body": "the blessing post"}`);
+  posts.push({ id: Date.now() + 2, date: new Date().toISOString(), kind: 'blessing', season: league.season, week: cur, team: id, title: String(bl.title).trim(), body: String(bl.body).trim() });
+  console.log('Psyduck blessed:', team[id]);
+} catch (err) { console.log('Skipping this run\'s blessing:', err.message); }
 
 // ---- Regular Live post ----
 const post = await ask(system, user);
