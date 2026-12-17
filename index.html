@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Dam Chan Fam League</title>
-<meta name="claude:search" content="A fantasy football league site for a six-team family league, styled like a retro monster-battle video game set in a red and black hockey arena. Tabs hold a live news feed in game dialogue boxes, a weekly featured-game prediction, battle-screen matchups with HP bars, standings as collectible trainer cards, weekly award badges and a beginner's guide. Original cartoon creature mascots stand in for each team.">
+<meta name="claude:search" content="A fantasy football league site for a six-team family league, styled like a retro monster-battle video game set in a red and black hockey arena. Tabs hold a live news feed in game dialogue boxes, a weekly featured-game prediction, a weekly lucky-team blessing, battle-screen matchups with HP bars, standings as collectible trainer cards, weekly award badges and a beginner's guide. Original cartoon creature mascots stand in for each team.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@ nav a{flex:none;white-space:nowrap;color:var(--blk);background:#fff;border:3px s
 nav a[aria-current=page]{background:var(--blk);color:#fff}
 nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
 </style>
-<div class="tabs"><div class="wrap"><nav><a href="#live">Live</a><a href="#pick">Charmander's Pick</a><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Badges</a><a href="#basics">Trainer guide</a></nav></div></div>
+<div class="tabs"><div class="wrap"><nav><a href="#live">Live</a><a href="#pick">Charmander's Pick</a><a href="#bless">Psyduck's Blessing</a><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Badges</a><a href="#basics">Trainer guide</a></nav></div></div>
 
 <style>
 .feed{display:grid;gap:16px;max-width:820px}
@@ -105,6 +105,10 @@ nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
 <style>
 #pick{--fire:#ff7a1a}
 .pk{padding:16px 18px;max-width:820px}
+.pkh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.puck{width:84px;height:auto;flex:none}
+.puck .fl{transform-origin:50px 42px;animation:flick 1.2s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(1.06,.94) rotate(-2deg)}}
 .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:12px 0 14px;text-align:center}
 .duel .sd{border-radius:12px;padding:10px 6px;border:3px solid var(--line);position:relative}
 .duel .sd svg{width:min(96px,24vw);height:auto}
@@ -130,6 +134,31 @@ nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
   <p class="lede">Every week Charmander picks the one game to watch and calls the winner. Let's see how good those instincts really are.</p>
   <div id="pickbox"><p class="lede">This week's pick is on its way.</p></div>
   <div id="pickhist"></div>
+ </div>
+</section>
+
+<style>
+#bless{--gold:#f5c400;--psy:#6c5ce7}
+.bl{padding:16px 18px;max-width:820px}
+.halo{display:block;width:min(220px,62vw);height:auto;margin:6px auto 4px}
+.halo .sp{animation:tw 1.6s ease-in-out infinite alternate}
+.halo .sp:nth-of-type(2n){animation-delay:.8s}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.halo .spr{animation:bob 2.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(6px)}}
+.bt{text-align:center;margin-bottom:12px}
+.bt b{display:block;font:700 clamp(22px,4vw,28px) "Pixelify Sans",monospace}
+.bt small{color:var(--mut);font-weight:700}
+.bl h3{font-size:clamp(20px,3.4vw,24px);margin:0 0 8px;color:var(--psy)}
+.bl p{margin:0 0 10px}.bl p:last-of-type{margin:0}
+.bres{margin-top:12px;font:700 16px "Pixelify Sans",monospace;color:var(--psy)}
+</style>
+<section id="bless" class="pane">
+ <div class="wrap">
+  <h2>Psyduck's Blessing</h2>
+  <p class="lede">Every week Psyduck clutches its aching head, picks one lucky team, and the little storm spirit carries the supernatural blessings their way. Results not guaranteed.</p>
+  <div id="blessbox"><p class="lede">Psyduck is still deciding who to bless this week.</p></div>
+  <div id="blesshist"></div>
  </div>
 </section>
 
@@ -282,7 +311,7 @@ asof:'Updated Wed, Dec 16'};
 const PAL=[['#ce1126','#ff8a96'],['#2a2a33','#8e8ea0'],['#f2b705','#fff0a6'],['#1f6feb','#9cc4ff'],['#14a37f','#9be7d1'],['#8b3fd9','#d7b5ff']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>n.toFixed(1);
-let posts=[],picks=[],shown=6,lastD=null;
+let posts=[],picks=[],blessings=[],shown=6,lastD=null;
 const TYPE=['Storm','Shadow','Thunder','Ice','Tide','Siren'];
 const typ=id=>{const k=(id-1)%6;return '<span class="type" style="background:'+(k===1?'#4a4a55':PAL[k][0])+'">'+TYPE[k]+' type</span>'};
 
@@ -337,17 +366,18 @@ function render(D){
  document.getElementById('hsub').textContent=po?(D.cur>=17?'Championship week! One battle left for the trophy.':'Week '+D.cur+': Four trainers remain. Two more wins and the trophy is yours.'):'Week '+D.cur+' is on! Set your lineup, trainer.';
  // bracket
  document.getElementById('semis').innerHTML=D.bracket.map(([a,b],i)=>{
-  const [p]=D.w[D.start]||[[]];const pa=p[a-1]||0,pb=p[b-1]||0;
+  const [p]=D.w[D.cur]||D.w[D.start]||[[]];const pa=p[a-1]||0,pb=p[b-1]||0;
   const mx=Math.max(pa,pb,1);
   const s=x=>{const p=x===a?pa:pb;return '<div class="hud">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>#'+seed[x]+' seed · '+hd(D,x)+'</small></div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>'};
-  return '<div class="bx db"><b class="lbl">Semifinal '+(i+1)+'</b>'+s(a)+'<div class="vs">VS</div>'+s(b)+'</div>';
+  const pl=D.bracket[i][2];
+  return '<div class="bx db"><b class="lbl">'+(pl===1?'Championship':pl===3?'3rd place game':'Semifinal '+(i+1))+'</b>'+s(a)+'<div class="vs">VS</div>'+s(b)+'</div>';
  }).join('');
  // this week
  const wk=D.cur,live=D.w[wk],started=live&&live[0].some(v=>v>0);
  document.getElementById('bt').textContent='Week '+wk+' battles';
  if(!started)document.getElementById('bl').textContent='Games kick off Thursday, so everyone starts at zero. Each team\'s players earn points for what they do in real NFL games. Whoever has more by the end of Monday night wins.';
  const inB=(a,b)=>D.bracket.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
- const ps=live?pairs(D,wk):[];
+ const ps=(live?pairs(D,wk):[]).filter(x=>!(po&&inB(x.a,x.b)));
  document.getElementById('games').innerHTML=ps.map(({a,b,pa,pb})=>{
   const mx=Math.max(pa,pb,1),semi=po&&inB(a,b);
   const r=(x,p,o)=>'<div class="hud'+(started&&p>o?' win':'')+'">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>'+hd(D,x)+'</small></div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>';
@@ -369,7 +399,7 @@ function render(D){
  awards(D,D.done);
  const lb=wb.querySelector('button:last-child');if(lb)wb.scrollLeft=wb.scrollWidth;
  season(D,T);
- if(typeof drawPick==='function')drawPick();
+ if(typeof drawPick==='function'){drawPick();drawBless()}
  document.getElementById('foot').textContent=D.live?'Live from Sleeper, refreshes every 2 minutes on game days.':'Showing the latest saved scores ('+D.asof.replace('Updated ','')+').';
 }
 
@@ -406,7 +436,7 @@ function season(D,T){
 render(SNAP);
 
 // Tabs: one section at a time, remembered in the link (#live, #battles, ...)
-const TABS=['live','pick','battles','standings','awards','basics'];
+const TABS=['live','pick','bless','battles','standings','awards','basics'];
 function showTab(){const id=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'live';
  document.querySelectorAll('.pane').forEach(s=>s.hidden=s.id!==id);
  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id?'page':'false'));
@@ -416,6 +446,7 @@ addEventListener('hashchange',()=>{showTab();scrollTo(0,0)});showTab();
 
 // Live posts: written every 12 hours by the GitHub job into posts.json
 const ago=d=>{const s=(Date.now()-new Date(d))/1e3;if(s<3600)return Math.max(1,Math.round(s/60))+' min ago';if(s<86400)return Math.round(s/3600)+' hr ago';return new Date(d).toLocaleDateString([], {month:'short',day:'numeric'})};
+const PUCK='<svg class="puck" viewBox="0 0 100 84" aria-hidden="true"><ellipse cx="50" cy="68" rx="42" ry="12" fill="#111114"/><rect x="8" y="50" width="84" height="18" fill="#111114"/><path d="M8 56h84M8 62h84" stroke="#2e2e36" stroke-width="2"/><ellipse cx="50" cy="50" rx="42" ry="12" fill="#26262d" stroke="#3d3d47" stroke-width="2"/><g class="fl"><path d="M50 4c4 10 18 16 18 30 0 10-8 16-18 16S32 44 32 34c0-8 5-12 9-16 0 6 3 9 6 10-2-9 0-17 3-24z" fill="#ff7a1a"/><path d="M50 22c3 6 9 9 9 17 0 6-4 9-9 9s-9-3-9-9c0-4 3-7 5-8 0 3 2 5 3 5-1-5 0-10 1-14z" fill="#ffd23f"/></g></svg>';
 const FLAME='<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 4-8 0 3 1 5 3 5-1-4 0-8 0-12z" fill="#111114"/></svg>';
 function drawPosts(){
  const f=document.getElementById('feed');
@@ -424,6 +455,30 @@ function drawPosts(){
  document.getElementById('more').hidden=posts.length<=shown;
 }
 
+
+// Psyduck's Blessing: one random team a week (kind:"blessing" in posts.json)
+function haloArt(id){
+ const sprite='<g transform="translate(128 6)"><ellipse cx="40" cy="14" rx="24" ry="7" fill="none" stroke="#f5c400" stroke-width="6"/>'+
+  '<path d="M18 62c-11 0-16-8-14-16 2-7 9-10 15-8 1-11 10-17 20-16 9 1 15 7 16 15 9-2 17 4 17 13 0 7-6 12-13 12z" fill="#f3f0ff" stroke="#111114" stroke-width="3" stroke-linejoin="round"/>'+
+  '<path d="M27 44q4-4 8 0M45 44q4-4 8 0" stroke="#111114" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M35 52q5 4 10 0" stroke="#111114" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="23" cy="51" r="4" fill="#ff8a96" opacity=".8"/><circle cx="58" cy="51" r="4" fill="#ff8a96" opacity=".8"/>'+
+  '<path d="M44 62 38 74h7l-5 12 13-16h-7l4-8z" fill="#6c5ce7" stroke="#111114" stroke-width="2" stroke-linejoin="round"/></g>';
+ const beam='<path d="M150 88 104 128" stroke="#6c5ce7" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>';
+ return '<svg class="halo" viewBox="0 0 220 190" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffe066" stop-opacity=".55"/><stop offset="1" stop-color="#ffe066" stop-opacity="0"/></radialGradient></defs><circle cx="92" cy="122" r="74" fill="url(#glow)"/>'+
+ [[22,70,1],[30,166,.9],[166,160,1],[108,62,.7],[190,112,.8]].map(([x,y,s])=>'<path class="sp" transform="translate('+x+' '+y+') scale('+s+')" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3z" fill="#6c5ce7"/>').join('')+
+ beam+'<g transform="translate(34 66) scale(1.16)">'+mon(id).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')+'</g><g class="spr">'+sprite+'</g></svg>'}
+function resultFor(D,id,wk){const w=D.w[wk];if(!w||wk>D.done)return null;const g=pairs(D,wk).find(x=>x.a===id||x.b===id);if(!g)return null;const me=g.a===id?g.pa:g.pb,op=g.a===id?g.pb:g.pa;if(!me&&!op)return null;return me>op}
+function drawBless(){
+ const D=lastD;if(!D)return;
+ const mine=blessings.filter(p=>String(p.season)===String(D.season)).sort((x,y)=>y.week-x.week);
+ const box=document.getElementById('blessbox'),hist=document.getElementById('blesshist');
+ if(!mine.length){box.innerHTML='<p class="lede">Psyduck is still deciding who to bless this week.</p>';hist.innerHTML='';return}
+ const p=mine[0],id=+p.team,r=resultFor(D,id,+p.week);
+ box.innerHTML='<div class="bl db"><b class="lbl">Week '+esc(p.week)+' · Blessed by Psyduck</b>'+haloArt(id)+'<div class="bt"><b>'+nm(D,id)+'</b><small>'+hd(D,id)+'</small></div><h3>'+esc(p.title)+'</h3>'+String(p.body).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim())+'</p>').join('')+(r===null?'':'<div class="bres">'+(r?'✓ The blessing worked!':'✗ The blessing fizzled. Psyduck has a headache.')+'</div>')+'</div>';
+ const done=mine.map(q=>({q,r:resultFor(D,+q.team,+q.week)})).filter(x=>x.r!==null);
+ const k=done.filter(x=>x.r).length;
+ hist.innerHTML=done.length?'<div class="prec"><b style="color:#6c5ce7">'+k+'-'+(done.length-k)+'</b><span class="lede" style="margin:0">Blessed teams\' record this season</span></div><div class="past">'+done.map(x=>'<div><span>Week '+esc(x.q.week)+': blessed '+nm(D,+x.q.team)+'</span><i>'+(x.r?'✓ Won':'✗ Lost')+'</i></div>').join('')+'</div>':'';
+}
 // Charmander's Pick: one highlighted game a week, written by the bot (kind:"pick" in posts.json)
 function winnerOf(D,p){const w=D.w[p.week];if(!w||p.week>D.done)return null;const a=w[0][p.a-1],b=w[0][p.b-1];if(!a&&!b)return null;return a===b?0:(a>b?p.a:p.b)}
 function drawPick(){
@@ -434,13 +489,13 @@ function drawPick(){
  const p=mine[0],w=winnerOf(D,p),pts=D.w[p.week]?D.w[p.week][0]:[];
  const side=x=>'<div class="sd'+(x===+p.pick?' ch':'')+'">'+(x===+p.pick?'<span class="chip">'+FLAME+'Picked</span>':'')+mon(x,w&&w!==x?'sad':'')+'<b>'+nm(D,x)+'</b><small>'+hd(D,x)+(pts[x-1]?' · '+f1(pts[x-1]):'')+'</small></div>';
  const res=w===null?'':w===+p.pick?'<div class="res y">✓ Charmander called it!</div>':'<div class="res n">✗ Charmander missed this one.</div>';
- box.innerHTML='<div class="pk db"><b class="lbl">Week '+esc(p.week)+(p.label?' · '+esc(p.label):'')+'</b><div class="duel">'+side(+p.a)+'<span class="vs">VS</span>'+side(+p.b)+'</div><h3>'+esc(p.title)+'</h3>'+String(p.body).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim())+'</p>').join('')+res+'</div>';
+ box.innerHTML='<div class="pk db"><div class="pkh"><b class="lbl">Week '+esc(p.week)+(p.label?' · '+esc(p.label):'')+'</b>'+PUCK+'</div><div class="duel">'+side(+p.a)+'<span class="vs">VS</span>'+side(+p.b)+'</div><h3>'+esc(p.title)+'</h3>'+String(p.body).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim())+'</p>').join('')+res+'</div>';
  let r=[0,0];const done=mine.map(q=>({q,w:winnerOf(D,q)})).filter(x=>x.w!==null);
  done.forEach(x=>x.w===+x.q.pick?r[0]++:r[1]++);
  hist.innerHTML=done.length?'<div class="prec"><b>'+r[0]+'-'+r[1]+'</b><span class="lede" style="margin:0">Charmander\'s record this season</span></div><div class="past">'+done.map(x=>'<div><span>Week '+esc(x.q.week)+': picked '+nm(D,+x.q.pick)+'</span><i>'+(x.w===+x.q.pick?'✓ Right':'✗ Wrong')+'</i></div>').join('')+'</div>':'';
 }
 document.getElementById('more').onclick=()=>{shown+=6;drawPosts()};
-async function loadPosts(){try{const r=await fetch('posts.json?t='+Date.now());if(!r.ok)throw 0;const d=await r.json();const all=(Array.isArray(d)?d:d.posts||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));posts=all.filter(p=>p.kind!=='pick');picks=all.filter(p=>p.kind==='pick');drawPosts();drawPick()}catch(e){document.getElementById('feed').innerHTML='<p class="lede">Posts couldn\'t load right now. Try again in a bit.</p>'}}
+async function loadPosts(){try{const r=await fetch('posts.json?t='+Date.now());if(!r.ok)throw 0;const d=await r.json();const all=(Array.isArray(d)?d:d.posts||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));posts=all.filter(p=>!p.kind);picks=all.filter(p=>p.kind==='pick');blessings=all.filter(p=>p.kind==='blessing');drawPosts();drawPick();drawBless()}catch(e){document.getElementById('feed').innerHTML='<p class="lede">Posts couldn\'t load right now. Try again in a bit.</p>'}}
 loadPosts();setInterval(loadPosts,600000);
 
 
@@ -456,7 +511,8 @@ async function live(){
   const M=await Promise.all(Array.from({length:Math.max(cur,done)},(_,i)=>g('league/'+LID+'/matchups/'+(i+1))));
   M.forEach(arr=>{const p=Array(n).fill(0),m=Array(n).fill(0);arr.forEach(x=>{p[x.roster_id-1]=+x.points||0;m[x.roster_id-1]=x.matchup_id||0});w.push([p,m])});
   const start=+st.playoff_week_start||15;
-  const bracket=(B||[]).filter(x=>x.r===1&&x.t1&&x.t2).map(x=>[x.t1,x.t2]);
+  const set=(B||[]).filter(x=>x.t1&&x.t2),rmax=Math.max(0,...set.map(x=>x.r));
+  const bracket=set.filter(x=>x.r===rmax).map(x=>[x.t1,x.t2,x.p||0]);
   const now=new Date();
   render({name:L.name,season:L.season,start,done,cur:Math.max(cur,done),teams,bracket:bracket.length?bracket:SNAP.bracket,w,live:true,asof:'Updated '+now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})});
  }catch(e){}
