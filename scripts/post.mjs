@@ -198,6 +198,39 @@ Reply with only JSON: {"title": "short headline under 50 characters", "body": "t
   console.log('Psyduck blessed:', team[id]);
 } catch (err) { console.log('Skipping this run\'s blessing:', err.message); }
 
+// ---- Canes PK: once per week, last scored week's biggest heartbreak (highest score that lost) ----
+const hasPk = posts.some((x) => x.kind === 'pk' && String(x.season) === String(league.season) && +x.week === done);
+if (inSeason && done >= 1 && !hasPk) try {
+  const games = pairs(done).filter((q) => +q[0].points !== +q[1].points && (+q[0].points || +q[1].points));
+  if (games.length) {
+    const losers = games.map((q) => { const [lo, hi] = +q[0].points < +q[1].points ? [q[0], q[1]] : [q[1], q[0]]; return { lo, hi }; });
+    const hb = losers.sort((x, y) => +y.lo.points - +x.lo.points)[0];
+    const L = hb.lo.roster_id, W = hb.hi.roster_id, ls = +hb.lo.points, ws = +hb.hi.points;
+    const all = (weeks[done] || []).map((x) => +x.points || 0).sort((x, y) => y - x);
+    const rank = all.indexOf(ls) + 1;
+    const wouldBeat = Object.keys(team).filter((id) => +id !== L && +id !== W).filter((id) => { const x = (weeks[done] || []).find((y) => y.roster_id === +id); return x && ls > +x.points; }).length;
+    const wHigh = best && best.id === W && best.w === done;
+    const tl = table.find((x) => x.id === L), tw = table.find((x) => x.id === W);
+    const pkFacts = [
+      `Week ${done} heartbreak: ${team[L]} (managed by ${owner[L]}) scored ${ls.toFixed(2)} and lost to ${team[W]} (managed by ${owner[W]}) who scored ${ws.toFixed(2)}. Margin ${(ws - ls).toFixed(2)}.`,
+      `${team[L]}'s score was number ${rank} of ${all.length} scores that week and would have beaten ${wouldBeat} of the other teams.`,
+      wHigh ? `${team[W]}'s ${ws.toFixed(2)} was the highest single-week score of the whole season.` : '',
+      done === start - 1 ? `Week ${done} was the last week of the regular season, so this result decided playoff spots.` : done >= start ? `This was a playoff week.` : '',
+      tl ? `${team[L]} record now ${tl.w}-${tl.l}${tl.t ? '-' + tl.t : ''}; ${team[W]} record now ${tw ? tw.w + '-' + tw.l : 'unknown'}.` : '',
+    ].filter(Boolean).join('\n');
+    const pkr = await ask(system, `Write this week's "Canes PK" post (PK = penalty kill in hockey). It looks back at the biggest heartbreak from week ${done}: the team that scored the most points and still lost. About 200 words (180-220), 3-4 short paragraphs separated by blank lines. Sympathetic and funny, with a hockey comparison or two, and end with some encouragement for the team that lost. Only state consequences (like missing the playoffs) if the data clearly supports them.
+
+${pkFacts}
+
+Full league data:
+${facts}
+
+Reply with only JSON: {"title": "short headline under 50 characters", "body": "the post"}`);
+    posts.push({ id: Date.now() + 3, date: new Date().toISOString(), kind: 'pk', season: league.season, week: done, team: L, opp: W, score: ls, oppScore: ws, title: String(pkr.title).trim(), body: String(pkr.body).trim() });
+    console.log('Canes PK heartbreak:', team[L]);
+  }
+} catch (err) { console.log('Skipping this run\'s Canes PK:', err.message); }
+
 // ---- Regular Live post ----
 const post = await ask(system, user);
 
