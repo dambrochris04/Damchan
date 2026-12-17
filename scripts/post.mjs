@@ -104,22 +104,32 @@ ${facts}
 Reply with only JSON: {"title": "short catchy headline, under 60 characters", "body": "the post", "team": roster_id number of the team the post is mostly about, or null}
 Roster ids: ${Object.entries(team).map(([id, n]) => `${id}=${n}`).join(', ')}`;
 
+// Ask Claude for a JSON reply; retries up to 3 times if the reply isn't usable JSON.
 async function ask(sys, msg) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 900, system: sys, messages: [{ role: 'user', content: msg }] }),
-  });
-  if (!r.ok) { console.error('Claude API error', r.status, await r.text()); process.exit(1); }
-  const o = await r.json();
-  const t = (o.content || []).map((c) => c.text || '').join('').replace(/^```(json)?|```$/gm, '').trim();
-  return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+  let last = '';
+  for (let tryNo = 1; tryNo <= 3; tryNo++) {
+    const content = tryNo === 1 ? msg : msg + '\n\nIMPORTANT: reply with ONLY the JSON object, starting with { and ending with }. No other text.';
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1500, system: sys, messages: [{ role: 'user', content }] }),
+    });
+    if (!r.ok) { console.error('Claude API error', r.status, await r.text()); process.exit(1); }
+    const o = await r.json();
+    last = (o.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
+    const s = last.indexOf('{'), e = last.lastIndexOf('}');
+    if (s >= 0 && e > s) {
+      try { const j = JSON.parse(last.slice(s, e + 1)); if (j && j.title && j.body) return j; } catch (err) { /* try again */ }
+    }
+    console.log(`Attempt ${tryNo}: reply was not usable JSON (stop: ${o.stop_reason}). Reply was:\n${last.slice(0, 600) || '(empty)'}`);
+  }
+  throw new Error('Claude did not return usable JSON after 3 tries');
 }
 
 // ---- Charmander's Pick: once per week, one featured game ----
 const hasPick = posts.some((x) => x.kind === 'pick' && String(x.season) === String(league.season) && +x.week === cur);
 const curGames = pairs(cur);
-if (inSeason && cur >= 1 && curGames.length && !hasPick) {
+if (inSeason && cur >= 1 && curGames.length && !hasPick) try {
   const avg = (id) => { const t = table.find((x) => x.id === id); const g = t.w + t.l + t.t; return g ? t.pf / g : 0; };
   const open = bracket.filter((m) => m.t1 && m.t2 && !m.w);
   const isBracket = (g) => open.some((m) => [m.t1, m.t2].sort().join() === [g[0].roster_id, g[1].roster_id].sort().join());
@@ -149,19 +159,11 @@ Reply with only JSON: {"pick": roster_id of the team Charmander picks (${a} or $
   const choice = [a, b].includes(+pk.pick) ? +pk.pick : a;
   posts.push({ id: Date.now() + 1, date: new Date().toISOString(), kind: 'pick', season: league.season, week: cur, label, a, b, pick: choice, title: String(pk.title).trim(), body: String(pk.body).trim() });
   console.log('Charmander picked:', team[choice]);
-}
+} catch (err) { console.log('Skipping this run\'s pick:', err.message); }
 
 // ---- Regular Live post ----
-const res = await fetch('https://api.anthropic.com/v1/messages', {
-  method: 'POST',
-  headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
-  body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 900, system, messages: [{ role: 'user', content: user }] }),
-});
-if (!res.ok) { console.error('Claude API error', res.status, await res.text()); process.exit(1); }
-const out = await res.json();
-const text = (out.content || []).map((c) => c.text || '').join('').replace(/^```(json)?|```$/gm, '').trim();
-const post = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-if (!post.title || !post.body) throw new Error('Bad post: ' + text);
+const post = await ask(system, user);
+
 
 posts.push({ id: Date.now(), date: new Date().toISOString(), team: post.team ?? null, title: String(post.title).trim(), body: String(post.body).trim() });
 fs.writeFileSync(FILE, JSON.stringify(posts, null, 2) + '\n');
