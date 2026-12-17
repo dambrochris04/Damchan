@@ -4,6 +4,8 @@ import fs from 'node:fs';
 
 const LID = '1397094931515863040';
 const FILE = 'posts.json';
+// Who's who: Sleeper username -> real name
+const WHO = { dambrochris04: 'Dambro', handamchan: 'Hannah', jdambro89: 'Mom', depressedasian: 'Martin', itsbethe: 'Beth', hiandiorio: 'Hailey' };
 const KEY = process.env.ANTHROPIC_API_KEY;
 if (!KEY) { console.error('Missing ANTHROPIC_API_KEY secret'); process.exit(1); }
 
@@ -24,9 +26,12 @@ const [league, users, rosters, state, bracket, losers] = await Promise.all([
 const st = league.settings || {};
 const byUser = Object.fromEntries(users.map((u) => [u.user_id, u]));
 const team = {};
+const owner = {};
 for (const r of rosters) {
   const u = byUser[r.owner_id] || {};
-  const h = u.display_name || 'Team ' + r.roster_id;
+  const dn = u.display_name || '';
+  const h = WHO[dn.toLowerCase()] || dn || 'Team ' + r.roster_id;
+  owner[r.roster_id] = h;
   team[r.roster_id] = ((u.metadata && u.metadata.team_name) || '').trim() || 'Team ' + h;
 }
 const cur = Math.min(Math.max(+state.display_week || +state.week || 1, 1), 17);
@@ -45,6 +50,7 @@ const pairs = (w) => {
 };
 const line = (p) => `${team[p[0].roster_id]} ${(+p[0].points || 0).toFixed(2)} vs ${team[p[1].roster_id]} ${(+p[1].points || 0).toFixed(2)}`;
 
+// Standings from Sleeper's own roster records
 const table = rosters.map((r) => {
   const s = r.settings || {};
   return { id: r.roster_id, w: s.wins || 0, l: s.losses || 0, t: s.ties || 0,
@@ -52,14 +58,16 @@ const table = rosters.map((r) => {
     streak: (r.metadata && r.metadata.streak) || '' };
 }).sort((a, b) => b.w - a.w || b.pf - a.pf);
 
+// Season high single-week score
 let best = null;
 for (let w = 1; w <= done; w++) for (const x of weeks[w] || []) if (!best || x.points > best.p) best = { p: x.points, id: x.roster_id, w };
 
 const facts = [
   `League: ${league.name}, season ${league.season}, status ${league.status}. ${rosters.length} teams.`,
   `NFL week now: ${cur}. Last fully scored week: ${done}. Playoffs start week ${start} with ${st.playoff_teams || 4} teams; championship is week 17.`,
+  'Managers (team = person): ' + Object.keys(team).map((id) => `${team[id]} = ${owner[id]}`).join('; '),
   'Standings (rank. team record, points for, points against, streak):',
-  ...table.map((t, i) => `${i + 1}. ${team[t.id]} ${t.w}-${t.l}${t.t ? '-' + t.t : ''}, ${t.pf.toFixed(1)} PF, ${t.pa.toFixed(1)} PA, streak ${t.streak}`),
+  ...table.map((t, i) => `${i + 1}. ${team[t.id]} (${owner[t.id]}) ${t.w}-${t.l}${t.t ? '-' + t.t : ''}, ${t.pf.toFixed(1)} PF, ${t.pa.toFixed(1)} PA, streak ${t.streak}`),
   done ? `Last scored week (${done}) results: ` + pairs(done).map(line).join('; ') : '',
   cur > done && weeks[cur] ? `This week (${cur}) live scores so far: ` + pairs(cur).map(line).join('; ') : '',
   best ? `Season-high single week: ${team[best.id]} with ${best.p.toFixed(2)} in week ${best.w}.` : '',
@@ -75,12 +83,13 @@ const angles = [
   'a fun stat or record from the season, explained simply',
   'a beginner-friendly football or fantasy tip tied to something happening in this league',
 ];
-const angle = angles[posts.length % angles.length];
-const recent = posts.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 8)
+const feed = posts.filter((x) => x.kind !== 'pick');
+const angle = angles[feed.length % angles.length];
+const recent = feed.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 8)
   .map((p) => `- ${p.title}: ${String(p.body).slice(0, 160)}`).join('\n');
 const now = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' });
 
-const system = `You write short, fun posts for a family fantasy football league website. The family loves Pokémon-style monster-battle fun and are huge Carolina Hurricanes fans, so light hockey comparisons and playful battle language are welcome (never use Pokémon character or brand names). Most of them don't know football well: explain any football term in plain words. Keep it friendly, playful, family-safe, and never mean. Only use facts from the data you are given; never invent scores, players, injuries or people. Refer to teams by their team names.`;
+const system = `You write short, fun posts for a family fantasy football league website. The family loves Pokémon-style monster-battle fun and are huge Carolina Hurricanes fans, so light hockey comparisons and playful battle language are welcome (never use Pokémon character or brand names). Most of them don't know football well: explain any football term in plain words. Keep it friendly, playful, family-safe, and never mean. Only use facts from the data you are given; never invent scores, players, injuries or people. Use team names, and mention the people who run them by name too (for example "Dambro's CeeDeez Nuts" or "Mom's team, Dafuck"); the manager called Mom is literally the family's mom, so call her Mom.`;
 
 const user = `It is ${now} (Eastern). Write ONE new post for the league's Live feed, about 150 words (140-170), in 2-3 short paragraphs separated by a blank line.
 
@@ -95,6 +104,54 @@ ${facts}
 Reply with only JSON: {"title": "short catchy headline, under 60 characters", "body": "the post", "team": roster_id number of the team the post is mostly about, or null}
 Roster ids: ${Object.entries(team).map(([id, n]) => `${id}=${n}`).join(', ')}`;
 
+async function ask(sys, msg) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 900, system: sys, messages: [{ role: 'user', content: msg }] }),
+  });
+  if (!r.ok) { console.error('Claude API error', r.status, await r.text()); process.exit(1); }
+  const o = await r.json();
+  const t = (o.content || []).map((c) => c.text || '').join('').replace(/^```(json)?|```$/gm, '').trim();
+  return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+}
+
+// ---- Charmander's Pick: once per week, one featured game ----
+const hasPick = posts.some((x) => x.kind === 'pick' && String(x.season) === String(league.season) && +x.week === cur);
+const curGames = pairs(cur);
+if (inSeason && cur >= 1 && curGames.length && !hasPick) {
+  const avg = (id) => { const t = table.find((x) => x.id === id); const g = t.w + t.l + t.t; return g ? t.pf / g : 0; };
+  const open = bracket.filter((m) => m.t1 && m.t2 && !m.w);
+  const isBracket = (g) => open.some((m) => [m.t1, m.t2].sort().join() === [g[0].roster_id, g[1].roster_id].sort().join());
+  let pool = curGames.filter(isBracket);
+  if (!pool.length) pool = curGames;
+  const g = pool.slice().sort((x, y) => Math.abs(avg(x[0].roster_id) - avg(x[1].roster_id)) - Math.abs(avg(y[0].roster_id) - avg(y[1].roster_id)))[0];
+  const a = g[0].roster_id, b = g[1].roster_id;
+  const form = (id) => { const r = rosters.find((x) => x.roster_id === id); return ((r.metadata && r.metadata.record) || '').slice(-5); };
+  const h2h = [];
+  for (let w = 1; w <= done; w++) for (const q of pairs(w)) if ([q[0].roster_id, q[1].roster_id].sort().join() === [a, b].sort().join()) h2h.push('week ' + w + ': ' + line(q));
+  const label = isBracket(g) ? (open.length === 1 ? 'Championship' : 'Playoff game') : cur >= start ? 'Consolation game' : 'Game of the week';
+  const pickFacts = [
+    `Featured game (week ${cur}, ${label}): ${team[a]} (managed by ${owner[a]}) vs ${team[b]} (managed by ${owner[b]}).`,
+    `${team[a]}: average ${avg(a).toFixed(1)} points a week, last 5 results ${form(a)} (oldest to newest).`,
+    `${team[b]}: average ${avg(b).toFixed(1)} points a week, last 5 results ${form(b)} (oldest to newest).`,
+    `Head to head this season: ${h2h.join('; ') || 'they have not played yet'}.`,
+  ].join('\n');
+  const pk = await ask(system, `Write this week's "Charmander's Pick": Charmander (a fiery little monster who loves football and hockey) picks the winner of the featured game. About 100 words (90-110), 2 short paragraphs separated by a blank line, written about Charmander in the third person. Give simple reasons a beginner understands, name the pick clearly, and keep it fun and kind to both sides.
+
+Featured game:
+${pickFacts}
+
+Full league data:
+${facts}
+
+Reply with only JSON: {"pick": roster_id of the team Charmander picks (${a} or ${b}), "title": "short headline under 50 characters", "body": "the pick write-up"}`);
+  const choice = [a, b].includes(+pk.pick) ? +pk.pick : a;
+  posts.push({ id: Date.now() + 1, date: new Date().toISOString(), kind: 'pick', season: league.season, week: cur, label, a, b, pick: choice, title: String(pk.title).trim(), body: String(pk.body).trim() });
+  console.log('Charmander picked:', team[choice]);
+}
+
+// ---- Regular Live post ----
 const res = await fetch('https://api.anthropic.com/v1/messages', {
   method: 'POST',
   headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
