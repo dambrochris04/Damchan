@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Dam Chan Fam League</title>
-<meta name="claude:search" content="A fantasy football league site for a six-team family league, styled like a retro monster-battle video game set in a red and black hockey arena. Tabs hold a live news feed in game dialogue boxes, a weekly featured-game prediction, a weekly lucky-team blessing, a weekly heartbreak report, battle-screen matchups with HP bars, standings as collectible trainer cards, weekly award badges, a league history page with champion banners and all-time stats, and a beginner's guide. Original cartoon creature mascots stand in for each team.">
+<meta name="claude:search" content="A fantasy football league site for a six-team family league, styled like a retro monster-battle video game set in a red and black hockey arena. Tabs hold a live news feed in game dialogue boxes, a weekly featured-game prediction, a weekly lucky-team blessing, a weekly heartbreak report, battle-screen matchups with HP bars, standings as collectible trainer cards, weekly award badges, a league history page with champion banners and all-time stats, and a beginner's guide. Each matchup opens a detailed side-by-side view with lineups and match history. Original cartoon creature mascots stand in for each team.">
 <meta name="description" content="Live scores, picks and badges for the Dam Chan Fam fantasy football league.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Dam Chan Fam League">
@@ -223,6 +223,32 @@ nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
 .hp i{display:block;height:100%;background:var(--sil)}
 .hud.win .hp i{background:var(--red)}
 .vs{text-align:center;font:700 16px "Pixelify Sans",monospace;color:var(--red)}
+.dvb{margin-top:12px;width:100%;height:44px;border-radius:10px;border:3px solid var(--edge);background:var(--blk);color:#fff;font:700 16px "Pixelify Sans",monospace}
+.dvb:hover{background:var(--red)}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.72);overflow-y:auto;padding:14px 10px 40px;overscroll-behavior:contain}
+.sheet[hidden]{display:none}
+.sin{max-width:780px;margin:0 auto;padding:14px 14px 18px;position:relative}
+.sx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:3px solid var(--edge);background:var(--box);color:var(--ink);font:700 22px "Pixelify Sans",monospace}
+.vsh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center;margin:14px 0 6px}
+.vsh svg{width:min(90px,22vw);height:auto}
+.vsh b{display:block;font-weight:900;line-height:1.15}
+.vsh small{display:block;color:var(--mut);font-weight:700;font-size:13px}
+.big{font:700 clamp(30px,8vw,44px) "Pixelify Sans",monospace;line-height:1;margin-top:6px}
+.vsh .lead .big{color:var(--red)}
+.vsh .proj{margin-top:6px}
+.lu{margin-top:14px;border-top:3px solid var(--edge)}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) 50px 40px 50px minmax(0,1fr);gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lr .pl{font-weight:800;line-height:1.2}
+.lr .pl small{display:block;color:var(--mut);font-weight:700;font-size:13px}
+.lr .r{text-align:right}
+.lr .pt2{font:700 16px "Pixelify Sans",monospace;text-align:center}
+.lr .pt2 small{display:block;font-size:13px;color:var(--red)}
+.lr .sl{font:700 13px "Pixelify Sans",monospace;text-align:center;background:var(--blk);color:#fff;border-radius:6px;padding:3px 0}
+.lr.tot{border-bottom:0;font-weight:900}
+.hist{margin-top:18px;padding-top:14px;border-top:3px solid var(--edge)}
+.hist h3{font-size:22px;margin-bottom:4px}
+.h2h{font:700 15px "Pixelify Sans",monospace;color:var(--red);margin:0 0 10px}
+.hist p{margin:0 0 10px}
 .say{font-size:15px;color:var(--mut);margin:8px 0 0;font-weight:700}
 .final{text-align:center;background:var(--red);color:#fff;border:4px solid var(--blk);border-radius:14px;padding:18px 12px;box-shadow:6px 6px 0 var(--blk)}
 .final h3{font-size:clamp(22px,3.8vw,30px)}
@@ -365,6 +391,8 @@ footer{background:var(--blk);color:#fff;padding:20px 0;font-weight:700;font-size
  </div>
 </section>
 
+<div class="sheet" id="dv" hidden><div class="sin db" role="dialog" aria-modal="true" aria-labelledby="dvt"><button class="sx" type="button" id="dvx" aria-label="Close">✕</button><div id="dvc"></div></div></div>
+
 <footer><div class="wrap">Scores come from the league on Sleeper. <span id="foot"></span></div></footer>
 
 <script>
@@ -399,7 +427,7 @@ asof:'Updated Wed, Dec 16'};
 const PAL=[['#ce1126','#ff8a96'],['#2a2a33','#8e8ea0'],['#f2b705','#fff0a6'],['#1f6feb','#9cc4ff'],['#14a37f','#9be7d1'],['#8b3fd9','#d7b5ff']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>n.toFixed(1);
-let posts=[],picks=[],blessings=[],pks=[],shown=6,lastD=null,PAST=[],pastLoaded=false;
+let posts=[],picks=[],blessings=[],pks=[],syns=[],shown=6,lastD=null,PAST=[],pastLoaded=false;
 const TYPE=['Storm','Shadow','Thunder','Ice','Tide','Siren'];
 const typ=id=>{const k=(id-1)%6;return '<span class="type" style="background:'+(k===1?'#4a4a55':PAL[k][0])+'">'+TYPE[k]+' type</span>'};
 
@@ -459,7 +487,7 @@ function render(D){
   const mx=Math.max(pa,pb,1);
   const s=x=>{const p=x===a?pa:pb;return '<div class="hud">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>#'+seed[x]+' seed · '+hd(D,x)+'</small>'+PJ(D,x)+'</div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>'};
   const pl=D.bracket[i][2];
-  return '<div class="bx db"><b class="lbl">'+(pl===1?'Championship':pl===3?'3rd place game':'Semifinal '+(i+1))+'</b>'+s(a)+'<div class="vs">VS</div>'+s(b)+'</div>';
+  return '<div class="bx db"><b class="lbl">'+(pl===1?'Championship':pl===3?'3rd place game':'Semifinal '+(i+1))+'</b>'+s(a)+'<div class="vs">VS</div>'+s(b)+dvBtn(a,b,pl===1?'Championship':pl===3?'3rd place game':'Semifinal '+(i+1))+'</div>';
  }).join('');
  // this week
  const wk=D.cur,live=D.w[wk],started=live&&live[0].some(v=>v>0);
@@ -474,7 +502,7 @@ function render(D){
   const r=(x,p,o)=>'<div class="hud'+(started&&p>o?' win':'')+'">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>'+hd(D,x)+'</small>'+PJ(D,x)+'</div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>';
   const kind=po?(semi?'Semifinal · winner goes to the championship':'Consolation · playing for pride'):'Regular season';
   const say=!started?'Not started yet.':pa===pb?'Dead even right now.':(pa>pb?nm(D,a):nm(D,b))+' leads by '+f1(Math.abs(pa-pb))+'.';
-  return '<div class="game db"><b class="lbl">'+kind+'</b>'+r(a,pa,pb)+r(b,pb,pa)+'<p class="say">'+say+'</p></div>';
+  return '<div class="game db"><b class="lbl">'+kind+'</b>'+r(a,pa,pb)+r(b,pb,pa)+'<p class="say">'+say+'</p>'+dvBtn(a,b,kind.split(' · ')[0])+'</div>';
  }).join('');
  // standings
  const S=D.start-1;
@@ -549,6 +577,39 @@ function drawPosts(){
 
 
 
+// ---- Detailed matchup view ----
+function dvBtn(a,b,l){return '<button type="button" class="dvb" data-a="'+a+'" data-b="'+b+'" data-l="'+esc(l)+'">Detailed view ▸</button>'}
+function h2hCount(D,a,b){
+ let wa=0,wb=0;const ua=String((D.uids||{})[a]||a),ub=String((D.uids||{})[b]||b);
+ const seasons=[{teams:Object.fromEntries(Object.keys(D.teams).map(r=>[r,{uid:String((D.uids||{})[r]||r)}])),w:D.w,done:D.done},...PAST.filter(S=>String(S.season)!==String(D.season))];
+ seasons.forEach(S=>{const rOf=u=>Object.keys(S.teams).find(r=>S.teams[r].uid===u);const ra=+rOf(ua),rb=+rOf(ub);if(!ra||!rb)return;
+  for(let wk=1;wk<=S.done;wk++){const x=S.w[wk];if(!x)continue;if(x[1][ra-1]&&x[1][ra-1]===x[1][rb-1]){const pa=x[0][ra-1],pb=x[0][rb-1];if(!pa&&!pb)continue;if(pa>pb)wa++;else if(pb>pa)wb++}}});
+ return [wa,wb];
+}
+function openDetail(a,b,l){
+ const D=lastD;if(!D)return;
+ const w=D.w[D.cur]||[[]],pa=w[0][a-1]||0,pb=w[0][b-1]||0,started=pa>0||pb>0;
+ const side=(x,p,o)=>'<div class="'+(started&&p>o?'lead':'')+'">'+mon(x)+'<b>'+nm(D,x)+'</b><small>'+hd(D,x)+'</small><div class="big">'+p.toFixed(2)+'</div>'+PJ(D,x)+'</div>';
+ let lu='';
+ const LA=D.lineups&&D.lineups[a],LB=D.lineups&&D.lineups[b];
+ if(LA&&LB){
+  const n=Math.max(LA.length,LB.length),cell=(p,r)=>p?'<div class="pl'+(r?' r':'')+'">'+esc(p.name)+'<small>'+esc([p.pos,p.tm].filter(Boolean).join(' · '))+'</small></div>':'<div></div>';
+  const pt=p=>p?'<div class="pt2">'+p.pts.toFixed(1)+(p.proj!=null?'<small>p '+p.proj.toFixed(1)+'</small>':'')+'</div>':'<div></div>';
+  for(let i=0;i<n;i++){const x=LA[i],y=LB[i];lu+='<div class="lr">'+cell(x,false)+pt(x)+'<div class="sl">'+esc((x||y).slot.replace('SUPER_FLEX','SFLX').replace('REC_FLEX','FLEX').replace('WRRB_FLEX','FLEX'))+'</div>'+pt(y)+cell(y,true)+'</div>'}
+  lu='<div class="lu">'+lu+'<div class="lr tot"><div>Total</div><div class="pt2">'+pa.toFixed(1)+'</div><div></div><div class="pt2">'+pb.toFixed(1)+'</div><div class="r">Total</div></div></div><p class="say">Points so far, with each player\'s Sleeper projection underneath (p).</p>';
+ }else lu='<p class="lede" style="margin-top:14px">Starting lineups show on the live league site, straight from Sleeper.</p>';
+ const [wa,wb]=h2hCount(D,a,b);
+ const key=[a,b].sort().join('-');
+ const syn=syns.filter(s=>String(s.season)===String(D.season)&&+s.week===+D.cur&&[+s.a,+s.b].sort().join('-')===key).sort((x,y)=>new Date(y.date)-new Date(x.date))[0];
+ const hist='<div class="hist"><h3>Match history</h3><p class="h2h">All-time head to head: '+hd(D,a)+' '+wa+' · '+hd(D,b)+' '+wb+'</p>'+(syn?String(syn.body).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim())+'</p>').join(''):'<p class="lede">The match history write-up for this game is on its way.</p>')+'</div>';
+ document.getElementById('dvc').innerHTML='<b class="lbl" id="dvt">Week '+esc(D.cur)+' · '+esc(l)+'</b><div class="vsh">'+side(a,pa,pb)+'<span class="vs">VS</span>'+side(b,pb,pa)+'</div>'+lu+hist;
+ const s=document.getElementById('dv');s.hidden=false;s.scrollTop=0;document.body.style.overflow='hidden';document.getElementById('dvx').focus();
+}
+function closeDetail(){const s=document.getElementById('dv');if(s.hidden)return;s.hidden=true;document.body.style.overflow='';const b=document.querySelector('.dvb[data-open]');if(b){b.removeAttribute('data-open');b.focus()}}
+document.addEventListener('click',e=>{const b=e.target.closest('.dvb');if(b){document.querySelectorAll('.dvb[data-open]').forEach(x=>x.removeAttribute('data-open'));b.dataset.open=1;openDetail(+b.dataset.a,+b.dataset.b,b.dataset.l);return}
+ if(e.target.id==='dv'||e.target.closest('#dvx'))closeDetail()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+
 // Share buttons: each feature has its own small page (pick.html, bless.html, pk.html) with the league preview image
 const SHARE={pick:"Charmander's Pick",bless:"Psyduck's Blessing",pk:'Canes PK'};
 function shareBtn(k,p){return '<button type="button" class="share" data-s="'+k+'" data-t="'+esc(p.title)+'" data-w="'+esc(p.week)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>'}
@@ -613,7 +674,7 @@ function drawPick(){
  hist.innerHTML=done.length?'<div class="prec"><b>'+r[0]+'-'+r[1]+'</b><span class="lede" style="margin:0">Charmander\'s record this season</span></div><div class="past">'+done.map(x=>'<div><span>Week '+esc(x.q.week)+': picked '+nm(D,+x.q.pick)+'</span><i>'+(x.w===+x.q.pick?'✓ Right':'✗ Wrong')+'</i></div>').join('')+'</div>':'';
 }
 document.getElementById('more').onclick=()=>{shown+=6;drawPosts()};
-async function loadPosts(){try{const r=await fetch('posts.json?t='+Date.now());if(!r.ok)throw 0;const d=await r.json();const all=(Array.isArray(d)?d:d.posts||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));posts=all.filter(p=>!p.kind);picks=all.filter(p=>p.kind==='pick');blessings=all.filter(p=>p.kind==='blessing');pks=all.filter(p=>p.kind==='pk');drawPosts();drawPick();drawBless();drawPk()}catch(e){document.getElementById('feed').innerHTML='<p class="lede">Posts couldn\'t load right now. Try again in a bit.</p>'}}
+async function loadPosts(){try{const r=await fetch('posts.json?t='+Date.now());if(!r.ok)throw 0;const d=await r.json();const all=(Array.isArray(d)?d:d.posts||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));posts=all.filter(p=>!p.kind);picks=all.filter(p=>p.kind==='pick');blessings=all.filter(p=>p.kind==='blessing');pks=all.filter(p=>p.kind==='pk');syns=all.filter(p=>p.kind==='synopsis');drawPosts();drawPick();drawBless();drawPk()}catch(e){document.getElementById('feed').innerHTML='<p class="lede">Posts couldn\'t load right now. Try again in a bit.</p>'}}
 loadPosts();setInterval(loadPosts,600000);
 
 
@@ -696,19 +757,20 @@ async function loadPast(prevId){
 // Tries Sleeper directly; falls back to projections.json that the GitHub bot saves.
 async function projections(L,games,wk){
  try{
-  const sc=L.scoring_settings||{},pm={};
+  const sc=L.scoring_settings||{},pm={},info={};
   const ptsOf=s=>{let t=0;for(const k in sc)if(typeof s[k]==='number')t+=s[k]*sc[k];return t};
-  try{
-   const r=await fetch('https://api.sleeper.com/projections/nfl/'+L.season+'/'+wk+'?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K&position[]=DEF');
-   if(!r.ok)throw 0;const arr=await r.json();
-   arr.forEach(x=>{if(x&&x.stats)pm[x.player_id]=ptsOf(x.stats)});
-  }catch(e){
-   const r=await fetch('projections.json?t='+Date.now());if(!r.ok)return null;const j=await r.json();
-   if(String(j.season)!==String(L.season)||+j.week!==+wk)return null;Object.assign(pm,j.pts||{});
-  }
-  if(!Object.keys(pm).length)return null;
-  const out={};games.forEach(x=>{out[x.roster_id]=(x.starters||[]).reduce((t,id)=>t+(id&&id!=='0'?(+pm[id]||0):0),0)});
-  return out;
+  const [direct,saved]=await Promise.allSettled([
+   fetch('https://api.sleeper.com/projections/nfl/'+L.season+'/'+wk+'?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K&position[]=DEF').then(r=>{if(!r.ok)throw 0;return r.json()}),
+   fetch('projections.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()})]);
+  if(saved.status==='fulfilled'&&String(saved.value.season)===String(L.season)&&+saved.value.week===+wk){Object.assign(pm,saved.value.pts||{});Object.assign(info,saved.value.info||{})}
+  if(direct.status==='fulfilled'&&Array.isArray(direct.value))direct.value.forEach(x=>{if(!x)return;if(x.stats)pm[x.player_id]=ptsOf(x.stats);const p=x.player;if(p)info[x.player_id]=[((p.first_name||'')+' '+(p.last_name||'')).trim(),p.position||'',p.team||'']});
+  const slots=(L.roster_positions||[]).filter(s=>!['BN','IR','TAXI'].includes(s));
+  const tot={},lineups={};
+  games.forEach(x=>{const st=x.starters||[];
+   lineups[x.roster_id]=st.map((id,i)=>{const empty=!id||id==='0';const inf=info[id]||[];return {slot:slots[i]||'',name:empty?'Empty':(inf[0]||(/^[A-Z]{2,3}$/.test(id)?id+' Defense':'Player '+id)),pos:inf[1]||'',tm:inf[2]||'',pts:empty?0:(x.starters_points&&x.starters_points[i]!=null?+x.starters_points[i]:+((x.players_points||{})[id]||0)),proj:empty?0:(pm[id]!=null?+pm[id]:null)}});
+   if(Object.keys(pm).length)tot[x.roster_id]=lineups[x.roster_id].reduce((t,p)=>t+(p.proj||0),0);
+  });
+  return {tot:Object.keys(tot).length?tot:null,lineups};
  }catch(e){return null}
 }
 
@@ -724,11 +786,11 @@ async function live(){
   const M=await Promise.all(Array.from({length:Math.max(cur,done)},(_,i)=>g('league/'+LID+'/matchups/'+(i+1))));
   M.forEach(arr=>{const p=Array(n).fill(0),m=Array(n).fill(0);arr.forEach(x=>{p[x.roster_id-1]=+x.points||0;m[x.roster_id-1]=x.matchup_id||0});w.push([p,m])});
   const start=+st.playoff_week_start||15;
-  const proj=await projections(L,M[cur-1]||[],cur);
+  const PR=await projections(L,M[cur-1]||[],cur);const proj=PR&&PR.tot,lineups=PR&&PR.lineups;
   const set=(B||[]).filter(x=>x.t1&&x.t2),rmax=Math.max(0,...set.map(x=>x.r));
   const bracket=set.filter(x=>x.r===rmax).map(x=>[x.t1,x.t2,x.p||0]);
   const now=new Date();
-  render({name:L.name,season:L.season,start,done,cur:Math.max(cur,done),teams,uids,proj,pt:+st.playoff_teams||4,braw:B||[],bracket:bracket.length?bracket:SNAP.bracket,w,live:true,asof:'Updated '+now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})});
+  render({name:L.name,season:L.season,start,done,cur:Math.max(cur,done),teams,uids,proj,lineups,pt:+st.playoff_teams||4,braw:B||[],bracket:bracket.length?bracket:SNAP.bracket,w,live:true,asof:'Updated '+now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})});
   loadPast(L.previous_league_id);
  }catch(e){}
 }
