@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Dam Chan Fam League</title>
-<meta name="claude:search" content="A fantasy football league site for a six-team family league, styled like a retro monster-battle video game set in a red and black hockey arena. Tabs hold a live news feed in game dialogue boxes, a weekly featured-game prediction, a weekly lucky-team blessing, battle-screen matchups with HP bars, standings as collectible trainer cards, weekly award badges and a beginner's guide. Original cartoon creature mascots stand in for each team.">
+<meta name="claude:search" content="A fantasy football league site for a six-team family league, styled like a retro monster-battle video game set in a red and black hockey arena. Tabs hold a live news feed in game dialogue boxes, a weekly featured-game prediction, a weekly lucky-team blessing, a weekly heartbreak report, battle-screen matchups with HP bars, standings as collectible trainer cards, weekly award badges, a league history page with champion banners and all-time stats, and a beginner's guide. Original cartoon creature mascots stand in for each team.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,8 @@ button{font:inherit;cursor:pointer}
 .scroll{overflow-x:auto}
 .db{background:var(--box);border:4px solid var(--edge);border-radius:12px;box-shadow:inset 0 0 0 3px var(--box),inset 0 0 0 6px var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:700}.stack td:empty{display:none}.stack td.n{text-align:start}.stack tr{padding-inline:12px;border-bottom:1px solid var(--line)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
@@ -78,7 +79,7 @@ nav a{flex:none;white-space:nowrap;color:var(--blk);background:#fff;border:3px s
 nav a[aria-current=page]{background:var(--blk);color:#fff}
 nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
 </style>
-<div class="tabs"><div class="wrap"><nav><a href="#live">Live</a><a href="#pick">Charmander's Pick</a><a href="#bless">Psyduck's Blessing</a><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Badges</a><a href="#basics">Trainer guide</a></nav></div></div>
+<div class="tabs"><div class="wrap"><nav><a href="#live">Live</a><a href="#pick">Charmander's Pick</a><a href="#bless">Psyduck's Blessing</a><a href="#pk">Canes PK</a><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Badges</a><a href="#history">History</a><a href="#basics">Trainer guide</a></nav></div></div>
 
 <style>
 .feed{display:grid;gap:16px;max-width:820px}
@@ -159,6 +160,30 @@ nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
   <p class="lede">Every week Psyduck clutches its aching head, picks one lucky team, and the little storm spirit carries the supernatural blessings their way. Results not guaranteed.</p>
   <div id="blessbox"><p class="lede">Psyduck is still deciding who to bless this week.</p></div>
   <div id="blesshist"></div>
+ </div>
+</section>
+
+<style>
+.pkb{padding:16px 18px;max-width:820px}
+.board{background:var(--blk);color:#fff;border-radius:12px;padding:12px;margin:10px 0 14px;border:4px solid #2b2b33;box-shadow:inset 0 0 0 2px #000}
+.board .top2{display:flex;justify-content:space-between;align-items:center;font:700 13px "Pixelify Sans",monospace;color:#ff6b7a;margin-bottom:8px}
+.lamp{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1s steps(2) infinite}
+.srow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 4px;border-top:1px solid #2b2b33}
+.srow svg{width:52px;height:52px}
+.srow b{display:block;line-height:1.15}
+.srow small{color:#b9b9c4;font-weight:700;font-size:13px}
+.srow .sc{font:700 30px "Pixelify Sans",monospace;color:#ffd23f;letter-spacing:1px}
+.srow.hb{background:rgba(206,17,38,.25);border-radius:8px}
+.hbt{display:inline-block;background:var(--red);color:#fff;font:700 12px "Pixelify Sans",monospace;padding:1px 7px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.pkb h3{font-size:clamp(21px,3.6vw,26px);margin:0 0 8px}
+.pkb p{margin:0 0 10px}.pkb p:last-of-type{margin:0}
+</style>
+<section id="pk" class="pane">
+ <div class="wrap">
+  <h2>Canes PK</h2>
+  <p class="lede">The penalty kill for broken hearts. Every week we look back at the team that scored big and still lost.</p>
+  <div id="pkbox"><p class="lede">This week's heartbreak report is on its way.</p></div>
+  <div id="pkhist"></div>
  </div>
 </section>
 
@@ -258,6 +283,47 @@ nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
 </section>
 
 <style>
+.rafters{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px}
+.ban{flex:none;width:150px;min-height:200px;background:var(--red);color:#fff;text-align:center;padding:16px 10px 40px;clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);border-top:8px solid var(--blk);display:flex;flex-direction:column;align-items:center;gap:4px}
+.ban.ip{background:#6f737a}
+.ban .yr{font:700 34px "Pixelify Sans",monospace;line-height:1}
+.ban small{font:700 13px "Pixelify Sans",monospace;color:#ffd7dc}
+.ban.ip small{color:#e6e8eb}
+.ban svg{width:62px;height:62px}
+.ban b{font-weight:900;line-height:1.15}
+.ban i{font-style:normal;font-size:13px;font-weight:700;opacity:.9}
+.hsub{margin:34px 0 6px;font-size:24px}
+table{width:100%;border-collapse:collapse;background:var(--box);border-radius:12px;overflow:hidden}
+th,td{padding:10px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{font:700 14px "Pixelify Sans",monospace;background:var(--blk);color:#fff}
+td.n,th.n{text-align:right}
+.mgr{display:flex;align-items:center;gap:8px;font-weight:900}
+.mgr svg{width:34px;height:34px;flex:none}
+.mgr small{display:block;font-weight:700;color:var(--mut);font-size:13px}
+details.yr{margin-top:12px;border:3px solid var(--edge);border-radius:12px;background:var(--box)}
+details.yr summary{cursor:pointer;padding:12px 14px;font:700 19px "Pixelify Sans",monospace;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.yr summary::after{content:"▼";color:var(--red);font-size:14px}
+details.yr[open] summary::after{content:"▲"}
+details.yr .in{padding:0 10px 12px}
+.fin{font:700 13px "Pixelify Sans",monospace;color:var(--red);white-space:nowrap}
+@media(max-width:600px){.mgr svg{display:none}}
+</style>
+<section id="history" class="pane">
+ <div class="wrap">
+  <h2>History</h2>
+  <p class="lede">Every season, every champion, every record. Banners hang in the rafters forever.</p>
+  <div class="rafters" id="rafters"></div>
+  <h3 class="hsub">All-time records</h3>
+  <div class="aw" id="allrec"></div>
+  <h3 class="hsub">Manager stats (all time)</h3>
+  <p class="lede">Regular season games only for records and points. Sorted by win percentage.</p>
+  <div id="mstats"></div>
+  <h3 class="hsub">Year by year</h3>
+  <div id="years"></div>
+ </div>
+</section>
+
+<style>
 .gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
 .gl div{padding:14px 16px}
 .gl b{display:block;font:700 19px "Pixelify Sans",monospace;color:var(--red)}
@@ -290,6 +356,8 @@ const WHO={dambrochris04:'Dambro',handamchan:'Hannah',jdambro89:'Mom',depresseda
 const SNAP={name:'The Dam Chan Fam League',season:'2026',start:15,done:14,cur:15,
 teams:{1:['CeeDeez Nuts','Dambro'],2:['Dafuck','Mom'],3:['Team Hannah','Hannah'],4:['Depression','Martin'],5:['Team Beth','Beth'],6:['olave garden','Hailey']},
 bracket:[[1,3],[2,4]],
+uids:{1:'868007722128429056',2:'1397244005980368896',3:'1397256789753372672',4:'1397257775561605120',5:'1397305980189933568',6:'1130259417305481216'},pt:4,
+braw:[{r:1,m:1,t1:1,t2:3,w:null,l:null},{r:1,m:2,t1:2,t2:4,w:null,l:null},{r:2,m:3,p:1,w:null,l:null},{r:2,m:4,p:3,w:null,l:null}],
 w:[null,
 [[158.26,146.2,175.86,167.56,128.96,127.52],[2,3,1,2,3,1]],
 [[146.6,157.06,147.02,137.62,153.58,155.46],[3,2,1,1,3,2]],
@@ -311,7 +379,7 @@ asof:'Updated Wed, Dec 16'};
 const PAL=[['#ce1126','#ff8a96'],['#2a2a33','#8e8ea0'],['#f2b705','#fff0a6'],['#1f6feb','#9cc4ff'],['#14a37f','#9be7d1'],['#8b3fd9','#d7b5ff']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>n.toFixed(1);
-let posts=[],picks=[],blessings=[],shown=6,lastD=null;
+let posts=[],picks=[],blessings=[],pks=[],shown=6,lastD=null,PAST=[],pastLoaded=false;
 const TYPE=['Storm','Shadow','Thunder','Ice','Tide','Siren'];
 const typ=id=>{const k=(id-1)%6;return '<span class="type" style="background:'+(k===1?'#4a4a55':PAL[k][0])+'">'+TYPE[k]+' type</span>'};
 
@@ -399,7 +467,8 @@ function render(D){
  awards(D,D.done);
  const lb=wb.querySelector('button:last-child');if(lb)wb.scrollLeft=wb.scrollWidth;
  season(D,T);
- if(typeof drawPick==='function'){drawPick();drawBless()}
+ if(typeof drawPick==='function'){drawPick();drawBless();drawPk()}
+ if(typeof drawHistory==='function')drawHistory();
  document.getElementById('foot').textContent=D.live?'Live from Sleeper, refreshes every 2 minutes on game days.':'Showing the latest saved scores ('+D.asof.replace('Updated ','')+').';
 }
 
@@ -436,7 +505,7 @@ function season(D,T){
 render(SNAP);
 
 // Tabs: one section at a time, remembered in the link (#live, #battles, ...)
-const TABS=['live','pick','bless','battles','standings','awards','basics'];
+const TABS=['live','pick','bless','pk','battles','standings','awards','history','basics'];
 function showTab(){const id=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'live';
  document.querySelectorAll('.pane').forEach(s=>s.hidden=s.id!==id);
  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id?'page':'false'));
@@ -456,6 +525,19 @@ function drawPosts(){
 }
 
 
+
+// Canes PK: last week's biggest heartbreak (kind:"pk" in posts.json)
+function drawPk(){
+ const D=lastD;if(!D)return;
+ const mine=pks.filter(p=>String(p.season)===String(D.season)).sort((x,y)=>y.week-x.week);
+ const box=document.getElementById('pkbox'),hist=document.getElementById('pkhist');
+ if(!mine.length){box.innerHTML='<p class="lede">This week\'s heartbreak report is on its way.</p>';hist.innerHTML='';return}
+ const p=mine[0],L=+p.team,W=+p.opp;
+ const row=(id,s,hb)=>'<div class="srow'+(hb?' hb':'')+'">'+mon(id,hb?'sad':'')+'<div><b>'+nm(D,id)+(hb?'<span class="hbt">Heartbreak</span>':'')+'</b><small>'+hd(D,id)+'</small></div><span class="sc">'+(+s).toFixed(2)+'</span></div>';
+ box.innerHTML='<div class="pkb db"><b class="lbl">Week '+esc(p.week)+' heartbreak</b><div class="board"><div class="top2"><span>FINAL · WEEK '+esc(p.week)+'</span><span class="lamp"></span></div>'+row(W,p.oppScore,false)+row(L,p.score,true)+'</div><h3>'+esc(p.title)+'</h3>'+String(p.body).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim())+'</p>').join('')+'</div>';
+ const older=mine.slice(1);
+ hist.innerHTML=older.length?'<h3 class="hsub" style="font-size:20px">Past heartbreaks</h3><div class="past">'+older.map(q=>'<div><span>Week '+esc(q.week)+': '+nm(D,+q.team)+'</span><i>'+f1(+q.score)+' and lost</i></div>').join('')+'</div>':'';
+}
 // Psyduck's Blessing: one random team a week (kind:"blessing" in posts.json)
 function haloArt(id){
  const sprite='<g transform="translate(128 6)"><ellipse cx="40" cy="14" rx="24" ry="7" fill="none" stroke="#f5c400" stroke-width="6"/>'+
@@ -495,9 +577,84 @@ function drawPick(){
  hist.innerHTML=done.length?'<div class="prec"><b>'+r[0]+'-'+r[1]+'</b><span class="lede" style="margin:0">Charmander\'s record this season</span></div><div class="past">'+done.map(x=>'<div><span>Week '+esc(x.q.week)+': picked '+nm(D,+x.q.pick)+'</span><i>'+(x.w===+x.q.pick?'✓ Right':'✗ Wrong')+'</i></div>').join('')+'</div>':'';
 }
 document.getElementById('more').onclick=()=>{shown+=6;drawPosts()};
-async function loadPosts(){try{const r=await fetch('posts.json?t='+Date.now());if(!r.ok)throw 0;const d=await r.json();const all=(Array.isArray(d)?d:d.posts||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));posts=all.filter(p=>!p.kind);picks=all.filter(p=>p.kind==='pick');blessings=all.filter(p=>p.kind==='blessing');drawPosts();drawPick();drawBless()}catch(e){document.getElementById('feed').innerHTML='<p class="lede">Posts couldn\'t load right now. Try again in a bit.</p>'}}
+async function loadPosts(){try{const r=await fetch('posts.json?t='+Date.now());if(!r.ok)throw 0;const d=await r.json();const all=(Array.isArray(d)?d:d.posts||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));posts=all.filter(p=>!p.kind);picks=all.filter(p=>p.kind==='pick');blessings=all.filter(p=>p.kind==='blessing');pks=all.filter(p=>p.kind==='pk');drawPosts();drawPick();drawBless();drawPk()}catch(e){document.getElementById('feed').innerHTML='<p class="lede">Posts couldn\'t load right now. Try again in a bit.</p>'}}
 loadPosts();setInterval(loadPosts,600000);
 
+
+// ---- History: every season back through Sleeper's previous_league_id chain ----
+function seasonFrom(D){const t={};Object.entries(D.teams).forEach(([r,[team,name]])=>t[r]={team,name,uid:String((D.uids||{})[r]||name)});return {season:String(D.season),start:D.start,done:D.done,pt:D.pt||4,teams:t,w:D.w,br:D.braw||[]}}
+function sStats(S){
+ const T={};Object.keys(S.teams).forEach(r=>T[r]={rid:+r,uid:S.teams[r].uid,w:0,l:0,t:0,pf:0,pa:0,res:[],hi:0});
+ const P=(wk)=>{const x=S.w[wk];if(!x)return[];const g={};x[1].forEach((id,i)=>{if(id)(g[id]=g[id]||[]).push(i+1)});return Object.values(g).filter(z=>z.length===2).map(([a,b])=>({a,b,pa:x[0][a-1],pb:x[0][b-1]}))};
+ const big={hi:null,blow:null};
+ for(let wk=1;wk<=S.done;wk++)P(wk).forEach(({a,b,pa,pb})=>{
+  if(!pa&&!pb)return;
+  [[a,pa],[b,pb]].forEach(([r,p])=>{if(!big.hi||p>big.hi.p)big.hi={r,p,wk}});
+  const m=Math.abs(pa-pb);if(!big.blow||m>big.blow.m)big.blow={w:pa>pb?a:b,l:pa>pb?b:a,m,wk};
+  if(wk>=S.start||!T[a]||!T[b])return;
+  T[a].pf+=pa;T[b].pf+=pb;T[a].pa+=pb;T[b].pa+=pa;
+  const r=pa>pb?['W','L']:pa<pb?['L','W']:['T','T'];[[a,r[0]],[b,r[1]]].forEach(([x,o])=>{T[x].res.push(o);o==='W'?T[x].w++:o==='L'?T[x].l++:T[x].t++});
+ });
+ const rows=Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf);rows.forEach((r,i)=>{r.rank=i+1;let c=0,s=0;r.res.forEach(o=>{c=o==='W'?c+1:0;s=Math.max(s,c)});r.streak=s});
+ const f1m=S.br.find(m=>m.p===1&&m.w),f3=S.br.find(m=>m.p===3&&m.w);
+ const fin={};if(f1m){fin[f1m.w]='Champion';fin[f1m.l]='Runner-up'}if(f3){fin[f3.w]='3rd place'}
+ const regDone=S.done>=S.start-1;
+ rows.forEach(r=>{r.po=regDone&&r.rank<=S.pt;r.fin=fin[r.rid]||''});
+ return {S,rows,big,champ:f1m?f1m.w:null,ru:f1m?f1m.l:null,regDone};
+}
+function drawHistory(){
+ const D=lastD;if(!D)return;
+ const cur=seasonFrom(D),all=[cur,...PAST.filter(p=>p.season!==cur.season)].sort((a,b)=>b.season-a.season);
+ const st=all.map(sStats);
+ const rid={};Object.entries(cur.teams).forEach(([r,t])=>rid[t.uid]=+r);
+ const nameOf={};all.slice().reverse().forEach(S=>Object.values(S.teams).forEach(t=>nameOf[t.uid]=t.name));
+ const mascot=uid=>rid[uid]||((String(uid).split('').reduce((a,c)=>a+c.charCodeAt(0),0)%6)+1);
+ const M=n=>esc(nameOf[n]||'?');
+ // rafters
+ document.getElementById('rafters').innerHTML=st.map(x=>{const S=x.S;if(x.champ){const t=S.teams[x.champ];return '<div class="ban"><span class="yr">'+esc(S.season)+'</span><small>Champion</small>'+mon(mascot(t.uid))+'<b>'+esc(t.name)+'</b><i>'+esc(t.team)+'</i></div>'}return '<div class="ban ip"><span class="yr">'+esc(S.season)+'</span><small>'+(x.regDone?'Playoffs in progress':'Season in progress')+'</small><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 14h60v20c0 26-14 40-30 40S30 60 30 34z" fill="#fff"/><path d="M30 22H14c0 18 8 28 20 28M90 22h16c0 18-8 28-20 28" fill="none" stroke="#fff" stroke-width="7"/><path d="M52 72h16v16H52z" fill="#fff"/><rect x="34" y="88" width="52" height="14" rx="4" fill="#111114"/></svg><b>To be decided</b></div>'}).join('');
+ // all-time managers
+ const A={};st.forEach(x=>x.rows.forEach(r=>{const a=A[r.uid]=A[r.uid]||{uid:r.uid,yrs:0,w:0,l:0,t:0,pf:0,g:0,po:0,ti:0,ru:0,best:99,bestTxt:''};
+  a.yrs++;a.w+=r.w;a.l+=r.l;a.t+=r.t;a.pf+=r.pf;a.g+=r.res.length;if(r.po)a.po++;if(r.fin==='Champion')a.ti++;if(r.fin==='Runner-up')a.ru++;
+  const score=r.fin==='Champion'?0:r.fin==='Runner-up'?1:r.fin==='3rd place'?2:2+r.rank;if(x.regDone&&score<a.best){a.best=score;a.bestTxt=(r.fin||('#'+r.rank+' regular season'))+' ('+x.S.season+')'}}));
+ const ms=Object.values(A).map(a=>({...a,pct:a.g?(a.w+a.t/2)/a.g:0})).sort((x,y)=>y.pct-x.pct||y.pf-x.pf);
+ document.getElementById('mstats').innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Manager</th><th class="n">Seasons</th><th class="n">Record</th><th class="n">Win %</th><th class="n">Points</th><th class="n">Per week</th><th class="n">Playoffs</th><th class="n">Titles</th><th>Best finish</th></tr></thead><tbody>'+
+  ms.map(a=>'<tr><td><span class="mgr">'+mon(mascot(a.uid))+'<span>'+M(a.uid)+'</span></span></td><td class="n">'+a.yrs+'</td><td class="n">'+a.w+'-'+a.l+(a.t?'-'+a.t:'')+'</td><td class="n">'+(a.pct*100).toFixed(1)+'%</td><td class="n">'+Math.round(a.pf).toLocaleString()+'</td><td class="n">'+(a.g?(a.pf/a.g).toFixed(1):'0')+'</td><td class="n">'+a.po+'</td><td class="n">'+a.ti+'</td><td>'+esc(a.bestTxt||'—')+'</td></tr>').join('')+'</tbody></table></div>';
+ // all-time records
+ let hi=null,blow=null,bestRec=null,mostPf=null,streak=null;
+ st.forEach(x=>{const S=x.S,u=r=>S.teams[r]?S.teams[r].uid:'';
+  if(x.big.hi&&(!hi||x.big.hi.p>hi.p))hi={...x.big.hi,uid:u(x.big.hi.r),yr:S.season};
+  if(x.big.blow&&(!blow||x.big.blow.m>blow.m))blow={...x.big.blow,wu:u(x.big.blow.w),lu:u(x.big.blow.l),yr:S.season};
+  x.rows.forEach(r=>{const pct=r.res.length?r.w/r.res.length:0;if(r.res.length&&(!bestRec||pct>bestRec.pct||(pct===bestRec.pct&&r.pf>bestRec.pf)))bestRec={...r,pct,yr:S.season};
+   if(!mostPf||r.pf>mostPf.pf)mostPf={...r,yr:S.season};if(!streak||r.streak>streak.streak)streak={...r,yr:S.season}});});
+ const titles=ms.slice().sort((a,b)=>b.ti-a.ti)[0];
+ const cards=[];
+ if(titles&&titles.ti)cards.push(card(mascot(titles.uid),'Most titles',M(titles.uid)+' · '+titles.ti,'The most championships of any manager.'));
+ if(hi)cards.push(card(mascot(hi.uid),'Biggest week ever',M(hi.uid)+' · '+f1(hi.p),'Highest single-week score in league history (Week '+hi.wk+', '+esc(hi.yr)+').'));
+ if(bestRec)cards.push(card(mascot(bestRec.uid),'Best season record',M(bestRec.uid)+' · '+bestRec.w+'-'+bestRec.l,'Best regular season record ('+esc(bestRec.yr)+').'));
+ if(mostPf)cards.push(card(mascot(mostPf.uid),'Most points in a season',M(mostPf.uid)+' · '+Math.round(mostPf.pf).toLocaleString(),'The highest-scoring regular season ever ('+esc(mostPf.yr)+').'));
+ if(blow)cards.push(card(mascot(blow.wu),'Biggest blowout ever',M(blow.wu)+' beat '+M(blow.lu),'Won by '+f1(blow.m)+' points (Week '+blow.wk+', '+esc(blow.yr)+').'));
+ if(streak)cards.push(card(mascot(streak.uid),'Longest win streak',M(streak.uid)+' · '+streak.streak+' straight','Most wins in a row in one season ('+esc(streak.yr)+').'));
+ document.getElementById('allrec').innerHTML=cards.join('');
+ // year by year
+ document.getElementById('years').innerHTML=st.map((x,i)=>'<details class="yr"'+(i===0?' open':'')+'><summary>'+esc(x.S.season)+' season</summary><div class="in"><div class="scroll"><table class="stack"><thead><tr><th class="n">Rank</th><th>Manager</th><th class="n">Record</th><th class="n">Points</th><th>Finish</th></tr></thead><tbody>'+
+  x.rows.map(r=>{const t=x.S.teams[r.rid];return '<tr><td class="n">'+r.rank+'</td><td><span class="mgr">'+mon(mascot(r.uid))+'<span>'+esc(t.name)+'<small>'+esc(t.team)+'</small></span></span></td><td class="n">'+r.w+'-'+r.l+(r.t?'-'+r.t:'')+'</td><td class="n">'+Math.round(r.pf).toLocaleString()+'</td><td><span class="fin">'+esc(r.fin||(r.po?'Playoffs':''))+'</span></td></tr>'}).join('')+'</tbody></table></div></div></details>').join('');
+}
+async function loadPast(prevId){
+ if(pastLoaded)return;pastLoaded=true;
+ const g=u=>fetch('https://api.sleeper.app/v1/'+u).then(r=>{if(!r.ok)throw 0;return r.json()});
+ let id=prevId,guard=0;
+ try{while(id&&id!=='0'&&guard++<15){
+  const [L,U,R,B]=await Promise.all([g('league/'+id),g('league/'+id+'/users'),g('league/'+id+'/rosters'),g('league/'+id+'/winners_bracket').catch(()=>[])]);
+  const st=L.settings||{},un={};U.forEach(u=>un[u.user_id]=u);
+  const teams={},uids={};R.forEach(r=>{const u=un[r.owner_id]||{},dn=u.display_name||'',nm=WHO[dn.toLowerCase()]||dn||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||'Team '+nm,nm];uids[r.roster_id]=r.owner_id||nm});
+  const done=Math.min(+st.last_scored_leg||17,17),n=Math.max(...R.map(r=>r.roster_id)),w=[null];
+  const Ms=await Promise.all(Array.from({length:done},(_,i)=>g('league/'+id+'/matchups/'+(i+1)).catch(()=>[])));
+  Ms.forEach(arr=>{const p=Array(n).fill(0),m=Array(n).fill(0);arr.forEach(x=>{p[x.roster_id-1]=+x.points||0;m[x.roster_id-1]=x.matchup_id||0});w.push([p,m])});
+  PAST.push(seasonFrom({season:L.season,start:+st.playoff_week_start||15,done,pt:+st.playoff_teams||4,teams,uids,braw:B||[],w}));
+  id=L.previous_league_id;
+ }}catch(e){}
+ drawHistory();
+}
 
 // Live mode: works when the page is hosted on its own site. Inside Claude, the saved snapshot above is used.
 async function live(){
@@ -505,7 +662,7 @@ async function live(){
   const g=u=>fetch('https://api.sleeper.app/v1/'+u).then(r=>{if(!r.ok)throw 0;return r.json()});
   const [L,U,R,S,B]=await Promise.all([g('league/'+LID),g('league/'+LID+'/users'),g('league/'+LID+'/rosters'),g('state/nfl'),g('league/'+LID+'/winners_bracket')]);
   const st=L.settings||{},un={};U.forEach(u=>un[u.user_id]=u);
-  const teams={};R.forEach(r=>{const u=un[r.owner_id]||{},dn=u.display_name||'',h=WHO[dn.toLowerCase()]||dn||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||'Team '+h,h]});
+  const teams={},uids={};R.forEach(r=>{const u=un[r.owner_id]||{},dn=u.display_name||'',h=WHO[dn.toLowerCase()]||dn||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||'Team '+h,h];uids[r.roster_id]=r.owner_id||h});
   const cur=Math.min(Math.max(+S.display_week||+S.week||1,1),17),done=Math.min(+st.last_scored_leg||cur-1,17);
   const n=Object.keys(teams).length,w=[null];
   const M=await Promise.all(Array.from({length:Math.max(cur,done)},(_,i)=>g('league/'+LID+'/matchups/'+(i+1))));
@@ -514,7 +671,8 @@ async function live(){
   const set=(B||[]).filter(x=>x.t1&&x.t2),rmax=Math.max(0,...set.map(x=>x.r));
   const bracket=set.filter(x=>x.r===rmax).map(x=>[x.t1,x.t2,x.p||0]);
   const now=new Date();
-  render({name:L.name,season:L.season,start,done,cur:Math.max(cur,done),teams,bracket:bracket.length?bracket:SNAP.bracket,w,live:true,asof:'Updated '+now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})});
+  render({name:L.name,season:L.season,start,done,cur:Math.max(cur,done),teams,uids,pt:+st.playoff_teams||4,braw:B||[],bracket:bracket.length?bracket:SNAP.bracket,w,live:true,asof:'Updated '+now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})});
+  loadPast(L.previous_league_id);
  }catch(e){}
 }
 live();setInterval(()=>{const d=new Date().getDay();if([0,1,4].includes(d))live()},120000);
