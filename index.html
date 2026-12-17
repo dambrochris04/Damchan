@@ -216,6 +216,7 @@ nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
 .hud svg{width:50px;height:50px;grid-row:span 2}
 .hud .nm{font-weight:900;line-height:1.15}
 .hud .nm small{display:block;font-weight:700;color:var(--mut);font-size:13px}
+.proj{display:inline-block;margin-top:3px;font:700 13px "Pixelify Sans",monospace;color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);padding:1px 7px;border-radius:5px}
 .hud .pt{font:700 22px "Pixelify Sans",monospace}
 .hp{grid-column:2/4;display:flex;align-items:center;gap:6px;font:700 13px "Pixelify Sans",monospace;color:var(--red)}
 .hp span{flex:1;height:12px;border:2px solid var(--edge);border-radius:99px;background:var(--bg);overflow:hidden}
@@ -439,6 +440,7 @@ function table(D){
  return Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf);
 }
 const nm=(D,i)=>esc(D.teams[i][0]),hd=(D,i)=>esc(D.teams[i][1]);
+const PJ=(D,i)=>D.proj&&D.proj[i]!=null?'<span class="proj">Proj '+f1(D.proj[i])+'</span>':'';
 
 function render(D){
  lastD=D;
@@ -455,19 +457,21 @@ function render(D){
  document.getElementById('semis').innerHTML=D.bracket.map(([a,b],i)=>{
   const [p]=D.w[D.cur]||D.w[D.start]||[[]];const pa=p[a-1]||0,pb=p[b-1]||0;
   const mx=Math.max(pa,pb,1);
-  const s=x=>{const p=x===a?pa:pb;return '<div class="hud">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>#'+seed[x]+' seed · '+hd(D,x)+'</small></div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>'};
+  const s=x=>{const p=x===a?pa:pb;return '<div class="hud">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>#'+seed[x]+' seed · '+hd(D,x)+'</small>'+PJ(D,x)+'</div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>'};
   const pl=D.bracket[i][2];
   return '<div class="bx db"><b class="lbl">'+(pl===1?'Championship':pl===3?'3rd place game':'Semifinal '+(i+1))+'</b>'+s(a)+'<div class="vs">VS</div>'+s(b)+'</div>';
  }).join('');
  // this week
  const wk=D.cur,live=D.w[wk],started=live&&live[0].some(v=>v>0);
  document.getElementById('bt').textContent='Week '+wk+' battles';
- if(!started)document.getElementById('bl').textContent='Games kick off Thursday, so everyone starts at zero. Each team\'s players earn points for what they do in real NFL games. Whoever has more by the end of Monday night wins.';
+ const pnote=D.proj?' "Proj" is Sleeper\'s projected total for the starters each manager has in their lineup right now.':'';
+ document.getElementById('bl').textContent=(started?'Each team\'s players earn points for what they do in real NFL games. Whoever has more points when the last game ends on Monday night wins.':'Games kick off Thursday, so everyone starts at zero. Each team\'s players earn points for what they do in real NFL games. Whoever has more by the end of Monday night wins.')+pnote;
+ if(false)document.getElementById('bl').textContent='Games kick off Thursday, so everyone starts at zero. Each team\'s players earn points for what they do in real NFL games. Whoever has more by the end of Monday night wins.';
  const inB=(a,b)=>D.bracket.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
  const ps=(live?pairs(D,wk):[]).filter(x=>!(po&&inB(x.a,x.b)));
  document.getElementById('games').innerHTML=ps.map(({a,b,pa,pb})=>{
   const mx=Math.max(pa,pb,1),semi=po&&inB(a,b);
-  const r=(x,p,o)=>'<div class="hud'+(started&&p>o?' win':'')+'">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>'+hd(D,x)+'</small></div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>';
+  const r=(x,p,o)=>'<div class="hud'+(started&&p>o?' win':'')+'">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>'+hd(D,x)+'</small>'+PJ(D,x)+'</div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>';
   const kind=po?(semi?'Semifinal · winner goes to the championship':'Consolation · playing for pride'):'Regular season';
   const say=!started?'Not started yet.':pa===pb?'Dead even right now.':(pa>pb?nm(D,a):nm(D,b))+' leads by '+f1(Math.abs(pa-pb))+'.';
   return '<div class="game db"><b class="lbl">'+kind+'</b>'+r(a,pa,pb)+r(b,pb,pa)+'<p class="say">'+say+'</p></div>';
@@ -688,6 +692,26 @@ async function loadPast(prevId){
  drawHistory();
 }
 
+// Sleeper projections: each starter's projected stats x this league's scoring, added up per team.
+// Tries Sleeper directly; falls back to projections.json that the GitHub bot saves.
+async function projections(L,games,wk){
+ try{
+  const sc=L.scoring_settings||{},pm={};
+  const ptsOf=s=>{let t=0;for(const k in sc)if(typeof s[k]==='number')t+=s[k]*sc[k];return t};
+  try{
+   const r=await fetch('https://api.sleeper.com/projections/nfl/'+L.season+'/'+wk+'?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K&position[]=DEF');
+   if(!r.ok)throw 0;const arr=await r.json();
+   arr.forEach(x=>{if(x&&x.stats)pm[x.player_id]=ptsOf(x.stats)});
+  }catch(e){
+   const r=await fetch('projections.json?t='+Date.now());if(!r.ok)return null;const j=await r.json();
+   if(String(j.season)!==String(L.season)||+j.week!==+wk)return null;Object.assign(pm,j.pts||{});
+  }
+  if(!Object.keys(pm).length)return null;
+  const out={};games.forEach(x=>{out[x.roster_id]=(x.starters||[]).reduce((t,id)=>t+(id&&id!=='0'?(+pm[id]||0):0),0)});
+  return out;
+ }catch(e){return null}
+}
+
 // Live mode: works when the page is hosted on its own site. Inside Claude, the saved snapshot above is used.
 async function live(){
  try{
@@ -700,10 +724,11 @@ async function live(){
   const M=await Promise.all(Array.from({length:Math.max(cur,done)},(_,i)=>g('league/'+LID+'/matchups/'+(i+1))));
   M.forEach(arr=>{const p=Array(n).fill(0),m=Array(n).fill(0);arr.forEach(x=>{p[x.roster_id-1]=+x.points||0;m[x.roster_id-1]=x.matchup_id||0});w.push([p,m])});
   const start=+st.playoff_week_start||15;
+  const proj=await projections(L,M[cur-1]||[],cur);
   const set=(B||[]).filter(x=>x.t1&&x.t2),rmax=Math.max(0,...set.map(x=>x.r));
   const bracket=set.filter(x=>x.r===rmax).map(x=>[x.t1,x.t2,x.p||0]);
   const now=new Date();
-  render({name:L.name,season:L.season,start,done,cur:Math.max(cur,done),teams,uids,pt:+st.playoff_teams||4,braw:B||[],bracket:bracket.length?bracket:SNAP.bracket,w,live:true,asof:'Updated '+now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})});
+  render({name:L.name,season:L.season,start,done,cur:Math.max(cur,done),teams,uids,proj,pt:+st.playoff_teams||4,braw:B||[],bracket:bracket.length?bracket:SNAP.bracket,w,live:true,asof:'Updated '+now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})});
   loadPast(L.previous_league_id);
  }catch(e){}
 }
