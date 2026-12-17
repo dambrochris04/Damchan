@@ -2,8 +2,8 @@ name: Live post
 
 on:
   schedule:
-    - cron: '17 11,23 * * *'
-  workflow_dispatch:
+    - cron: '17 11,23 * * *'   # every 12 hours: 6:17 am and 6:17 pm Eastern (winter time)
+  workflow_dispatch:            # lets you run it by hand from the Actions tab
 
 permissions:
   contents: write
@@ -26,6 +26,7 @@ jobs:
         run: |
           git config user.name "league-bot"
           git config user.email "league-bot@users.noreply.github.com"
-          git add posts.json
+          git add posts.json projections.json 2>/dev/null || git add posts.json
           git diff --cached --quiet || git commit -m "New Live post"
+          git pull --rebase origin main
           git push
