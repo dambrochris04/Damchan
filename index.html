@@ -4,80 +4,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Dam Chan Fam League</title>
-<meta name="claude:search" content="A playful fantasy football league home page for a six-team family league, organized into tabs: a live news feed of short league posts, a playoff bracket, this week's matchups, standings shown as collectible trainer-style cards, and automatic weekly awards. Storm-red and black arcade styling with original cartoon creature mascots for each team. Explains football scoring in plain words for beginners.">
+<meta name="claude:search" content="A fantasy football league site for a six-team family league, styled like a retro monster-battle video game set in a red and black hockey arena. Tabs hold a live news feed in game dialogue boxes, battle-screen matchups with HP bars, standings as collectible trainer cards, weekly award badges and a beginner's guide. Original cartoon creature mascots stand in for each team.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f12);--ink:light-dark(#141416,#f3f3f5);--mut:light-dark(#5d5d66,#a9a9b4);--red:#ce1126;--blk:#141416;--zap:#ffd23f;--card:light-dark(#f4f4f6,#1b1b20);--line:light-dark(#e2e2e7,#2b2b33)}
+:root{color-scheme:light dark;--bg:light-dark(#eef2f5,#0c0c0f);--ink:light-dark(#111114,#f1f2f4);--mut:light-dark(#55595f,#a7abb2);--box:light-dark(#fff,#18181d);--edge:light-dark(#111114,#e6e8eb);--red:#ce1126;--blk:#111114;--sil:#a2aaad;--line:light-dark(#d5dbe0,#2a2a31)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
-h2{font-size:clamp(26px,5vw,38px)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-section{padding:44px 0}
-.lede{color:var(--mut);max-width:62ch;margin:8px 0 22px}
+h1,h2,h3,.px{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,6vw,40px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+section{padding:30px 0 44px}
+.lede{color:var(--mut);max-width:62ch;margin:8px 0 20px}
 button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .scroll{overflow-x:auto}
+.db{background:var(--box);border:4px solid var(--edge);border-radius:12px;box-shadow:inset 0 0 0 3px var(--box),inset 0 0 0 6px var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 85% 30%,rgba(0,0,0,.09) 0 8deg,transparent 8deg 22deg);pointer-events:none}
-.hero .wrap{position:relative;padding-top:18px;padding-bottom:22px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.tag{background:var(--blk);color:var(--zap);font-weight:900;font-size:13px;padding:5px 11px;border-radius:99px}
-.hero h1{font-size:clamp(34px,7.5vw,64px);margin:18px 0 6px;text-shadow:4px 4px 0 var(--blk)}
-.sub{font-size:18px;font-weight:700;max-width:60ch}
-.tabs{position:sticky;top:0;z-index:5;background:var(--blk);box-shadow:0 3px 0 var(--red)}
-.tabs .wrap{padding-top:8px;padding-bottom:8px}
-nav{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav a{flex:none;white-space:nowrap;color:#fff;background:#222228;padding:10px 12px;border-radius:10px;font-weight:900;text-decoration:none;font-size:clamp(13px,3.6vw,15px)}
-nav a:hover{background:#33333b}
-nav a[aria-current=page]{background:var(--red)}
-.bracket{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:14px;margin:18px 0 30px;align-items:center}
-.semi{display:grid;gap:14px}
-.bx{background:#222228;color:#fff;border-radius:16px;padding:12px;box-shadow:6px 6px 0 var(--red)}
-.bx b.lbl{display:block;font-family:Bungee;font-weight:400;font-size:13px;color:var(--zap);margin-bottom:6px}
-.side{display:flex;align-items:center;gap:10px;padding:6px 4px}
-.side svg{width:52px;height:52px;flex:none}
-.side .nm{font-weight:900;line-height:1.15}
-.side .nm small{display:block;font-weight:700;color:#b9b9c4;font-size:13px}
-.side .pt{margin-left:auto;font-family:Bungee;font-size:22px}
-.vs{text-align:center;font-family:Bungee;color:var(--red);font-size:13px;margin:-2px 0}
-.final{text-align:center;background:var(--zap);color:var(--blk);border-radius:20px;padding:18px 12px;box-shadow:6px 6px 0 var(--blk)}
-.final h3{font-size:clamp(20px,3.6vw,30px)}
-.final p{margin:6px 0 0;font-weight:700;font-size:15px}
-.cup{width:min(140px,60%);height:auto;display:block;margin:4px auto 6px}
-@media(max-width:640px){.bracket{grid-template-columns:1fr}.cup{width:96px}}
+.hero{background:var(--blk);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 52%,var(--red) 52% 70%,transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px;align-items:end;padding-top:18px}
+.top{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:var(--red);color:#fff;font:700 13px "Pixelify Sans",monospace;padding:5px 10px;border-radius:6px}
+.tag.s{background:#fff;color:var(--blk)}
+.hero h1{font-size:clamp(34px,7.4vw,64px);margin:14px 0 14px;text-shadow:4px 4px 0 var(--red)}
+.say1{color:var(--ink);padding:14px 16px 16px;font-weight:700;font-size:17px;margin-bottom:22px;position:relative}
+.say1::after{content:"";position:absolute;right:16px;bottom:9px;border:7px solid transparent;border-top-color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.arena{position:relative;height:250px}
+.ice{position:absolute;left:-20%;right:-30%;bottom:0;height:86px;background:#f4f8fb;border-top:6px solid var(--red)}
+.ice::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;background:var(--red);opacity:.85}
+.ice::after{content:"";position:absolute;left:calc(50% - 46px);top:14px;width:92px;height:60px;border:4px solid #3a6fd8;border-radius:50%;opacity:.5}
+.flag{position:absolute;bottom:80px;width:6px;height:150px;background:var(--sil)}
+.flag i{position:absolute;left:6px;top:4px;width:62px;height:62px;background:var(--red);display:grid;place-items:center;transform-origin:left;animation:wave 2.4s ease-in-out infinite alternate}
+.flag i::after{content:"";width:22px;height:22px;background:var(--blk)}
+.flag.b i{top:76px;animation-delay:.4s}
+@keyframes wave{to{transform:skewY(5deg) scaleX(.92)}}
+.f1{left:6%}.f2{right:4%}.f2 i{left:auto;right:6px;transform-origin:right}
+.face{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:flex-end;gap:4%}
+.face svg{width:min(120px,30vw);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.face svg:last-child{transform:scaleX(-1)}
+.face b{font:700 26px "Pixelify Sans",monospace;color:#fff;text-shadow:3px 3px 0 var(--red);align-self:center}
+@media(max-width:720px){.hero .wrap{grid-template-columns:1fr}.arena{height:160px;margin-top:-6px}.say1{margin-bottom:4px;font-size:16px}.ice{height:62px}.flag{bottom:56px;height:96px}.flag i{width:44px;height:44px}.flag i::after{width:16px;height:16px}.flag.b i{top:52px}.flag .b{top:52px}.face{bottom:18px}.face svg{width:92px}.hero h1{margin:12px 0 10px}}
 </style>
 <header class="hero">
  <div class="wrap">
-  <div class="top"><span class="tag" id="status">Season 2026</span><span class="tag" id="asof"></span></div>
-  <h1 id="lname">The Dam Chan Fam League</h1>
-  <p class="sub" id="hsub">Playoffs are here. Four teams left, two wins from the trophy.</p>
+  <div>
+   <div class="top"><span class="tag" id="status">Season 2026</span><span class="tag s" id="asof"></span></div>
+   <h1 id="lname">The Dam Chan Fam League</h1>
+   <div class="db say1" id="hsub">Four trainers remain. Two more wins and the trophy is yours.</div>
+  </div>
+  <div class="arena" aria-hidden="true">
+   <div class="ice"></div>
+   <div class="flag f1"><i></i><i class="b"></i></div>
+   <div class="flag f2"><i></i></div>
+   <div class="face" id="face"></div>
+  </div>
  </div>
 </header>
-<div class="tabs"><div class="wrap"><nav><a href="#live">Live</a><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Awards</a><a href="#basics">Football 101</a></nav></div></div>
 
 <style>
-#live .lede{margin-bottom:18px}
-.feed{display:grid;gap:14px;max-width:820px}
-.post{background:var(--card);border-radius:20px;padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;border-left:6px solid var(--red)}
-.post>svg{width:56px;height:56px}
-.post .meta{font-size:13px;font-weight:900;color:var(--red)}
-.post h3{font-size:clamp(19px,3.4vw,24px);margin:4px 0 8px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--red);border-bottom:4px solid var(--blk)}
+.tabs .wrap{padding-top:8px;padding-bottom:8px}
+nav{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;white-space:nowrap;color:var(--blk);background:#fff;border:3px solid var(--blk);padding:8px 12px;border-radius:8px;font:700 clamp(14px,3.8vw,16px) "Pixelify Sans",monospace;text-decoration:none}
+nav a[aria-current=page]{background:var(--blk);color:#fff}
+nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
+</style>
+<div class="tabs"><div class="wrap"><nav><a href="#live">Live</a><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Badges</a><a href="#basics">Trainer guide</a></nav></div></div>
+
+<style>
+.feed{display:grid;gap:16px;max-width:820px}
+.post{padding:16px 18px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px}
+.pic{width:64px;height:64px;border-radius:50%;background:var(--bg);border:3px solid var(--edge);display:grid;place-items:center;overflow:hidden}
+.pic svg{width:56px;height:56px}
+.post .meta{font:700 14px "Pixelify Sans",monospace;color:var(--red)}
+.post h3{font-size:clamp(21px,3.6vw,26px);margin:4px 0 8px}
 .post p{margin:0 0 10px}
 .post p:last-child{margin:0}
-.post.new{border-left-color:var(--zap);background:var(--blk);color:#fff}
-.post.new .meta{color:var(--zap)}
-.more{margin-top:14px;height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--red);background:none;color:var(--ink);font-weight:900}
-@media(max-width:520px){.post{grid-template-columns:1fr}.post>svg{width:44px;height:44px}}
+.new{display:inline-block;background:var(--red);color:#fff;padding:1px 7px;border-radius:5px;margin-right:6px}
+.more{margin-top:16px;height:44px;padding:0 18px;border-radius:10px;border:3px solid var(--edge);background:var(--box);color:var(--ink);font:700 16px "Pixelify Sans",monospace}
+@media(max-width:520px){.post{grid-template-columns:1fr}.pic{width:52px;height:52px}.pic svg{width:46px;height:46px}}
 </style>
 <section id="live" class="pane">
  <div class="wrap">
@@ -89,19 +103,27 @@ nav a[aria-current=page]{background:var(--red)}
 </section>
 
 <style>
-#battles{background:var(--blk);color:#fff}
-#battles .lede{color:#b9b9c4}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
-.game{background:#222228;border-radius:16px;padding:14px}
-.game .kind{font-weight:900;font-size:13px;color:var(--zap);margin-bottom:8px}
-.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0}
-.row svg{width:44px;height:44px}
-.row .nm{font-weight:900;line-height:1.15}
-.row .pt{font-family:Bungee;font-size:20px}
-.hp{grid-column:2/4;height:10px;background:#33333b;border-radius:99px;overflow:hidden;margin-top:-4px}
-.hp i{display:block;height:100%;background:var(--zap);border-radius:99px}
-.row.win .hp i{background:#ff4d5e}
-.say{font-size:14px;color:#c9c9d2;margin:10px 0 0}
+.bracket{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:16px;margin:18px 0 30px;align-items:center}
+.semi,.games{display:grid;gap:16px}
+.games{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.bx,.game{padding:14px 16px}
+.lbl{display:block;font:700 15px "Pixelify Sans",monospace;color:var(--red);margin-bottom:6px}
+.hud{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:8px 0}
+.hud svg{width:50px;height:50px;grid-row:span 2}
+.hud .nm{font-weight:900;line-height:1.15}
+.hud .nm small{display:block;font-weight:700;color:var(--mut);font-size:13px}
+.hud .pt{font:700 22px "Pixelify Sans",monospace}
+.hp{grid-column:2/4;display:flex;align-items:center;gap:6px;font:700 13px "Pixelify Sans",monospace;color:var(--red)}
+.hp span{flex:1;height:12px;border:2px solid var(--edge);border-radius:99px;background:var(--bg);overflow:hidden}
+.hp i{display:block;height:100%;background:var(--sil)}
+.hud.win .hp i{background:var(--red)}
+.vs{text-align:center;font:700 16px "Pixelify Sans",monospace;color:var(--red)}
+.say{font-size:15px;color:var(--mut);margin:8px 0 0;font-weight:700}
+.final{text-align:center;background:var(--red);color:#fff;border:4px solid var(--blk);border-radius:14px;padding:18px 12px;box-shadow:6px 6px 0 var(--blk)}
+.final h3{font-size:clamp(22px,3.8vw,30px)}
+.final p{margin:6px 0 0;font-weight:700;font-size:15px}
+.cup{width:min(130px,55%);height:auto;display:block;margin:4px auto 6px}
+@media(max-width:640px){.bracket{grid-template-columns:1fr}.cup{width:90px}}
 </style>
 <section id="battles" class="pane">
  <div class="wrap">
@@ -109,85 +131,90 @@ nav a[aria-current=page]{background:var(--red)}
   <div class="bracket">
    <div class="semi" id="semis"></div>
    <div class="final">
-    <svg class="cup" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 14h60v20c0 26-14 40-30 40S30 60 30 34z" fill="#141416"/><path d="M30 22H14c0 18 8 28 20 28M90 22h16c0 18-8 28-20 28" fill="none" stroke="#141416" stroke-width="7"/><path d="M52 72h16v16H52z" fill="#141416"/><rect x="34" y="88" width="52" height="14" rx="4" fill="#ce1126"/><path d="M60 26l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f"/></svg>
+    <svg class="cup" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 14h60v20c0 26-14 40-30 40S30 60 30 34z" fill="#fff"/><path d="M30 22H14c0 18 8 28 20 28M90 22h16c0 18-8 28-20 28" fill="none" stroke="#fff" stroke-width="7"/><path d="M52 72h16v16H52z" fill="#fff"/><rect x="34" y="88" width="52" height="14" rx="4" fill="#111114"/><path d="M60 26l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ce1126"/></svg>
     <h3>Championship</h3>
-    <p id="finalnote">Week 17 · semifinal winners meet here</p>
+    <p id="finalnote">Week 17 · the semifinal winners battle for the trophy</p>
    </div>
   </div>
-
   <p class="lede" id="bl">Each team's players earn points for what they do in real NFL games. Whoever has more points when the last game ends on Monday night wins.</p>
   <div class="games" id="games"></div>
  </div>
 </section>
 
 <style>
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-.tc{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px;position:relative}
-.tc.po{border-color:var(--red)}
-.tc .rk{position:absolute;top:10px;right:12px;font-family:Bungee;font-size:30px;color:var(--red)}
-.tc .art{border-radius:14px;height:120px;display:grid;place-items:center;margin-bottom:10px}
-.tc .art svg{height:104px;width:104px}
-.tc h3{font-size:19px}
-.tc .who{color:var(--mut);font-size:14px;font-weight:700;margin:2px 0 10px}
-.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
-.st div{background:var(--bg);border-radius:10px;padding:6px 2px}
-.st b{display:block;font-family:Bungee;font-weight:400;font-size:18px}
-.st span{font-size:12px;color:var(--mut);font-weight:700}
-.form{display:flex;gap:4px;margin-top:10px;align-items:center;font-size:13px;color:var(--mut);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.tc{border-radius:16px;padding:10px;background:var(--sil);border:4px solid var(--blk);position:relative}
+.tc.po{background:var(--red)}
+.tc .in{background:var(--box);border-radius:10px;padding:10px;color:var(--ink)}
+.tc .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tc h3{font-size:20px}
+.tc .hpv{font:700 15px "Pixelify Sans",monospace;color:var(--red);white-space:nowrap}
+.tc .art{border-radius:8px;height:130px;display:grid;place-items:center;margin:8px 0;border:3px solid var(--blk);position:relative;overflow:hidden}
+.tc .art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:rgba(255,255,255,.55);border-top:4px solid var(--red)}
+.tc .art svg{height:112px;width:112px;position:relative;z-index:1}
+.tc .no{position:absolute;top:6px;left:8px;z-index:2;font:700 15px "Pixelify Sans",monospace;color:var(--blk)}
+.type{display:inline-block;font:700 13px "Pixelify Sans",monospace;color:#fff;padding:2px 9px;border-radius:99px;margin-right:6px}
+.who{color:var(--mut);font-size:14px;font-weight:700}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin-top:10px}
+.st div{background:var(--bg);border-radius:8px;padding:6px 2px}
+.st b{display:block;font:700 19px "Pixelify Sans",monospace}
+.st span{font-size:13px;color:var(--mut);font-weight:700}
+.form{display:flex;gap:4px;margin-top:10px;align-items:center;font-size:13px;color:var(--mut);font-weight:700;flex-wrap:wrap}
 .form i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#fff}
-.form .W{background:var(--red)}.form .L{background:#777783}
-.cut{font-size:13px;font-weight:900;color:var(--red);margin-top:8px}
+.form .W{background:var(--red)}.form .L{background:#6f737a}
+.cut{font:700 14px "Pixelify Sans",monospace;color:var(--red);margin-top:8px}
 </style>
 <section id="standings" class="pane">
  <div class="wrap">
   <h2>Standings</h2>
-  <p class="lede">Teams are ranked by wins. If two teams have the same record, the one that scored more total points ranks higher. The top 4 made the playoffs.</p>
+  <p class="lede">Teams are ranked by wins. If two teams have the same record, the one that scored more total points ranks higher. The top 4 made the playoffs (red cards). HP is each team's total points this season.</p>
   <div class="cards" id="cards"></div>
  </div>
 </section>
 
 <style>
-#awards{background:var(--card)}
 .weeks{display:flex;gap:6px;padding-bottom:6px}
-.weeks button{flex:none;min-width:48px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:900}
-.weeks button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
-.a{background:var(--bg);border-radius:18px;padding:14px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;border-bottom:5px solid var(--red)}
-.a svg{width:64px;height:64px}
-.a h3{font-size:17px;color:var(--red)}
+.weeks button{flex:none;min-width:50px;height:44px;border-radius:10px;border:3px solid var(--edge);background:var(--box);color:var(--ink);font:700 15px "Pixelify Sans",monospace}
+.weeks button[aria-pressed=true]{background:var(--red);border-color:var(--blk);color:#fff}
+.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:16px}
+.a{padding:14px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}
+.bd{width:76px;height:76px;background:var(--red);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);display:grid;place-items:center}
+.bd.sad{background:#6f737a}
+.bd div{width:64px;height:64px;background:var(--sil);clip-path:inherit;display:grid;place-items:center}
+.bd svg{width:56px;height:56px}
+.a h3{font-size:19px;color:var(--red)}
 .a .t{font-weight:900;margin:2px 0}
 .a p{margin:0;font-size:14px;color:var(--mut)}
-.season h3{margin:34px 0 4px;font-size:22px}
+.season h3.sh{margin:34px 0 4px;font-size:24px}
 </style>
 <section id="awards" class="pane">
  <div class="wrap">
-  <h2>Weekly awards</h2>
-  <p class="lede">Handed out automatically after every week. Tap a week to see who earned bragging rights, and who earned the shame.</p>
+  <h2>Weekly badges</h2>
+  <p class="lede">Earned automatically after every week. Tap a week to see who won bragging rights, and who won the shame.</p>
   <div class="weeks scroll" id="weeks"></div>
   <div class="aw" id="aw"></div>
-  <div class="season"><h3>Season awards</h3><div class="aw" id="saw"></div></div>
+  <div class="season"><h3 class="sh">Season badges</h3><div class="aw" id="saw"></div></div>
  </div>
 </section>
 
 <style>
-.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.gl div{border-left:5px solid var(--zap);padding:4px 0 4px 12px}
-.gl b{display:block;font-size:17px}
-.gl p{margin:2px 0 0;color:var(--mut);font-size:15px}
-footer{background:var(--red);color:#fff;padding:22px 0;font-weight:700;font-size:14px}
-footer a{color:#fff}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.gl div{padding:14px 16px}
+.gl b{display:block;font:700 19px "Pixelify Sans",monospace;color:var(--red)}
+.gl p{margin:4px 0 0;font-size:15px}
+footer{background:var(--blk);color:#fff;padding:20px 0;font-weight:700;font-size:14px;border-top:6px solid var(--red)}
 </style>
 <section id="basics" class="pane">
  <div class="wrap">
-  <h2>Football 101</h2>
+  <h2>Trainer guide</h2>
   <p class="lede">No football knowledge needed. Here's everything you need to follow along.</p>
   <div class="gl">
-   <div><b>Your team</b><p>A squad of real NFL players you picked. When they do well in real games, you get points.</p></div>
-   <div><b>Starters vs. bench</b><p>Only players in your starting lineup score for you. Bench players are backups, so check your lineup before games start.</p></div>
-   <div><b>How points happen</b><p>Running or catching for yards, catching passes (1 point each catch here), and touchdowns (6 points) are the big ones.</p></div>
-   <div><b>The week</b><p>Games run Thursday night through Monday night. Points update live while games are on.</p></div>
-   <div><b>Injured or "bye"</b><p>A player on bye has no game that week, so he scores zero. Swap him out for someone on your bench.</p></div>
-   <div><b>Playoffs</b><p>The top 4 teams play semifinals in Week 15–16 and the winners meet for the title in Week 17. Everyone else plays for pride.</p></div>
+   <div class="db"><b>Your team</b><p>A squad of real NFL players you picked. When they do well in real games, you get points.</p></div>
+   <div class="db"><b>Starters vs. bench</b><p>Only players in your starting lineup score for you. Bench players are backups, like the scratches in the press box, so check your lineup before games start.</p></div>
+   <div class="db"><b>How points happen</b><p>Running or catching for yards, catching passes (1 point each catch here), and touchdowns (6 points) are the big ones.</p></div>
+   <div class="db"><b>The week</b><p>Games run Thursday night through Monday night. Points update live while games are on.</p></div>
+   <div class="db"><b>Bye weeks</b><p>A player on bye has no game that week, so he scores zero. Swap him out for someone on your bench.</p></div>
+   <div class="db"><b>Playoffs</b><p>The top 4 teams play semifinals, and the winners meet for the title in Week 17. Everyone else battles for pride.</p></div>
   </div>
  </div>
 </section>
@@ -197,9 +224,11 @@ footer a{color:#fff}
 <script>
 {
 const LID='1397094931515863040';
+// Who's who: Sleeper username -> name shown on the site
+const WHO={dambrochris04:'Dambro',handamchan:'Hannah',jdambro89:'Mom',depressedasian:'Martin',itsbethe:'Beth',hiandiorio:'Hailey'};
 // Snapshot pulled from Sleeper on Dec 16, 2026 (after Week 14). Used whenever live data can't load.
 const SNAP={name:'The Dam Chan Fam League',season:'2026',start:15,done:14,cur:15,
-teams:{1:['CeeDeez Nuts','dambrochris04'],2:['Dafuck','jdambro89'],3:['Team HanDamChan','HanDamChan'],4:['Depression','depressedasian'],5:['Team itsbethe','itsbethe'],6:['olave garden','hiandiorio']},
+teams:{1:['CeeDeez Nuts','Dambro'],2:['Dafuck','Mom'],3:['Team Hannah','Hannah'],4:['Depression','Martin'],5:['Team Beth','Beth'],6:['olave garden','Hailey']},
 bracket:[[1,3],[2,4]],
 w:[null,
 [[158.26,146.2,175.86,167.56,128.96,127.52],[2,3,1,2,3,1]],
@@ -222,6 +251,8 @@ asof:'Updated Wed, Dec 16'};
 const PAL=[['#ce1126','#ff8a96'],['#2a2a33','#8e8ea0'],['#f2b705','#fff0a6'],['#1f6feb','#9cc4ff'],['#14a37f','#9be7d1'],['#8b3fd9','#d7b5ff']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=n=>n.toFixed(1);
+const TYPE=['Storm','Shadow','Thunder','Ice','Tide','Siren'];
+const typ=id=>{const k=(id-1)%6;return '<span class="type" style="background:'+(k===1?'#4a4a55':PAL[k][0])+'">'+TYPE[k]+' type</span>'};
 
 // Original cartoon mascots: same friendly blob, different ears, colour and markings per team
 function mon(id,mood){
@@ -267,11 +298,16 @@ function render(D){
  const T=table(D),seed={};T.forEach((t,i)=>seed[t.id]=i+1);
  const po=D.cur>=D.start;
  document.getElementById('status').textContent=po?'Playoffs · Week '+D.cur:'Week '+D.cur;
- // hero bracket
+ // hero: first semifinal faces off on the ice
+ const fa=D.bracket[0]||[T[0].id,T[1].id];
+ document.getElementById('face').innerHTML=mon(fa[0])+'<b>VS</b>'+mon(fa[1]);
+ document.getElementById('hsub').textContent=po?(D.cur>=17?'Championship week! One battle left for the trophy.':'Week '+D.cur+': Four trainers remain. Two more wins and the trophy is yours.'):'Week '+D.cur+' is on! Set your lineup, trainer.';
+ // bracket
  document.getElementById('semis').innerHTML=D.bracket.map(([a,b],i)=>{
   const [p]=D.w[D.start]||[[]];const pa=p[a-1]||0,pb=p[b-1]||0;
-  const s=x=>'<div class="side">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>#'+seed[x]+' seed · '+hd(D,x)+'</small></div><span class="pt">'+f1(x===a?pa:pb)+'</span></div>';
-  return '<div class="bx"><b class="lbl">Semifinal '+(i+1)+'</b>'+s(a)+'<div class="vs">VS</div>'+s(b)+'</div>';
+  const mx=Math.max(pa,pb,1);
+  const s=x=>{const p=x===a?pa:pb;return '<div class="hud">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>#'+seed[x]+' seed · '+hd(D,x)+'</small></div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>'};
+  return '<div class="bx db"><b class="lbl">Semifinal '+(i+1)+'</b>'+s(a)+'<div class="vs">VS</div>'+s(b)+'</div>';
  }).join('');
  // this week
  const wk=D.cur,live=D.w[wk],started=live&&live[0].some(v=>v>0);
@@ -281,16 +317,16 @@ function render(D){
  const ps=live?pairs(D,wk):[];
  document.getElementById('games').innerHTML=ps.map(({a,b,pa,pb})=>{
   const mx=Math.max(pa,pb,1),semi=po&&inB(a,b);
-  const r=(x,p,o)=>'<div class="row'+(started&&p>o?' win':'')+'">'+mon(x)+'<div class="nm">'+nm(D,x)+'</div><span class="pt">'+f1(p)+'</span><div class="hp"><i style="width:'+(p/mx*100)+'%"></i></div></div>';
+  const r=(x,p,o)=>'<div class="hud'+(started&&p>o?' win':'')+'">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>'+hd(D,x)+'</small></div><span class="pt">'+f1(p)+'</span><div class="hp">PTS<span><i style="width:'+(p/mx*100)+'%"></i></span></div></div>';
   const kind=po?(semi?'Semifinal · winner goes to the championship':'Consolation · playing for pride'):'Regular season';
   const say=!started?'Not started yet.':pa===pb?'Dead even right now.':(pa>pb?nm(D,a):nm(D,b))+' leads by '+f1(Math.abs(pa-pb))+'.';
-  return '<div class="game"><div class="kind">'+kind+'</div>'+r(a,pa,pb)+r(b,pb,pa)+'<p class="say">'+say+'</p></div>';
+  return '<div class="game db"><b class="lbl">'+kind+'</b>'+r(a,pa,pb)+r(b,pb,pa)+'<p class="say">'+say+'</p></div>';
  }).join('');
  // standings
  const S=D.start-1;
  document.getElementById('cards').innerHTML=T.map((t,i)=>{
   const k=(t.id-1)%6,last=t.res.slice(-5);
-  return '<div class="tc'+(i<4?' po':'')+'"><span class="rk">'+(i+1)+'</span><div class="art" style="background:'+PAL[k][1]+'">'+mon(t.id)+'</div><h3>'+nm(D,t.id)+'</h3><div class="who">'+hd(D,t.id)+'</div><div class="st"><div><b>'+t.w+'-'+t.l+(t.t?'-'+t.t:'')+'</b><span>Record</span></div><div><b>'+Math.round(t.pf)+'</b><span>Points</span></div><div><b>'+Math.round(t.pf/Math.max(t.res.length,1))+'</b><span>Per week</span></div></div><div class="form">Last 5: '+last.map(r=>'<i class="'+r+'">'+r+'</i>').join('')+'</div>'+(i<4&&D.done>=S?'<div class="cut">Made the playoffs</div>':'')+'</div>';
+  return '<div class="tc'+(i<4?' po':'')+'"><div class="in"><div class="hd"><h3>'+nm(D,t.id)+'</h3><span class="hpv">HP '+Math.round(t.pf)+'</span></div><div class="art" style="background:'+PAL[k][1]+'"><span class="no">No.'+(i+1)+'</span>'+mon(t.id)+'</div>'+typ(t.id)+'<span class="who">'+hd(D,t.id)+'</span><div class="st"><div><b>'+t.w+'-'+t.l+(t.t?'-'+t.t:'')+'</b><span>Record</span></div><div><b>'+Math.round(t.pf)+'</b><span>Points</span></div><div><b>'+Math.round(t.pf/Math.max(t.res.length,1))+'</b><span>Per week</span></div></div><div class="form">Last 5: '+last.map(r=>'<i class="'+r+'">'+r+'</i>').join('')+'</div>'+(i<4&&D.done>=S?'<div class="cut">★ Made the playoffs</div>':'')+'</div></div>';
  }).join('');
  // awards
  const wb=document.getElementById('weeks');
@@ -303,7 +339,7 @@ function render(D){
  document.getElementById('foot').textContent=D.live?'Live from Sleeper, refreshes every 2 minutes on game days.':'Showing the latest saved scores ('+D.asof.replace('Updated ','')+').';
 }
 
-const card=(id,title,who,txt,mood)=>'<div class="a">'+mon(id,mood)+'<div><h3>'+title+'</h3><div class="t">'+who+'</div><p>'+txt+'</p></div></div>';
+const card=(id,title,who,txt,mood)=>'<div class="a db"><div class="bd'+(mood?' sad':'')+'"><div>'+mon(id,mood)+'</div></div><div><h3>'+title+'</h3><div class="t">'+who+'</div><p>'+txt+'</p></div></div>';
 function awards(D,wk){
  document.querySelectorAll('#weeks button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===wk));
  const ps=pairs(D,wk),sc=D.w[wk][0].map((p,i)=>({id:i+1,p})).filter(x=>D.teams[x.id]);
@@ -350,7 +386,7 @@ let posts=[],shown=6;
 function drawPosts(){
  const f=document.getElementById('feed');
  if(!posts.length){f.innerHTML='<p class="lede">No posts yet. The first one lands soon.</p>';return}
- f.innerHTML=posts.slice(0,shown).map((p,i)=>'<article class="post'+(i===0?' new':'')+'">'+mon(+p.team||((i%6)+1))+'<div><div class="meta">'+(i===0?'Latest · ':'')+esc(ago(p.date))+'</div><h3>'+esc(p.title)+'</h3>'+String(p.body).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim())+'</p>').join('')+'</div></article>').join('');
+ f.innerHTML=posts.slice(0,shown).map((p,i)=>'<article class="post db"><div class="pic">'+mon(+p.team||((i%6)+1))+'</div><div><div class="meta">'+(i===0?'<span class="new">NEW</span>':'')+esc(ago(p.date))+'</div><h3>'+esc(p.title)+'</h3>'+String(p.body).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim())+'</p>').join('')+'</div></article>').join('');
  document.getElementById('more').hidden=posts.length<=shown;
 }
 document.getElementById('more').onclick=()=>{shown+=6;drawPosts()};
@@ -364,7 +400,7 @@ async function live(){
   const g=u=>fetch('https://api.sleeper.app/v1/'+u).then(r=>{if(!r.ok)throw 0;return r.json()});
   const [L,U,R,S,B]=await Promise.all([g('league/'+LID),g('league/'+LID+'/users'),g('league/'+LID+'/rosters'),g('state/nfl'),g('league/'+LID+'/winners_bracket')]);
   const st=L.settings||{},un={};U.forEach(u=>un[u.user_id]=u);
-  const teams={};R.forEach(r=>{const u=un[r.owner_id]||{},h=u.display_name||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||'Team '+h,h]});
+  const teams={};R.forEach(r=>{const u=un[r.owner_id]||{},dn=u.display_name||'',h=WHO[dn.toLowerCase()]||dn||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||'Team '+h,h]});
   const cur=Math.min(Math.max(+S.display_week||+S.week||1,1),17),done=Math.min(+st.last_scored_leg||cur-1,17);
   const n=Object.keys(teams).length,w=[null];
   const M=await Promise.all(Array.from({length:Math.max(cur,done)},(_,i)=>g('league/'+LID+'/matchups/'+(i+1))));
@@ -377,6 +413,7 @@ async function live(){
 }
 live();setInterval(()=>{const d=new Date().getDay();if([0,1,4].includes(d))live()},120000);
 }
+
 </script>
 </body>
 </html>
