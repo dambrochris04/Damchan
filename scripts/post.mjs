@@ -231,6 +231,48 @@ Reply with only JSON: {"title": "short headline under 50 characters", "body": "t
   }
 } catch (err) { console.log('Skipping this run\'s Canes PK:', err.message); }
 
+// ---- Match history write-ups: once per week for each of this week's games ----
+const synDone = (a, b) => posts.some((x) => x.kind === 'synopsis' && String(x.season) === String(league.season) && +x.week === cur && [+x.a, +x.b].sort().join() === [a, b].sort().join());
+const todo = inSeason ? curGames.filter((q) => !synDone(q[0].roster_id, q[1].roster_id)) : [];
+if (todo.length) try {
+  // every game ever between two managers, following Sleeper's previous_league_id chain
+  const ownerOf = Object.fromEntries(rosters.map((r) => [r.roster_id, r.owner_id]));
+  const games = [];
+  for (let w = 1; w <= done; w++) for (const q of pairs(w)) games.push({ season: league.season, w, a: ownerOf[q[0].roster_id], b: ownerOf[q[1].roster_id], pa: +q[0].points || 0, pb: +q[1].points || 0, ta: team[q[0].roster_id], tb: team[q[1].roster_id] });
+  let prev = league.previous_league_id, guard = 0;
+  while (prev && prev !== '0' && guard++ < 15) {
+    try {
+      const [PL, PR, PU] = await Promise.all([get('league/' + prev), get('league/' + prev + '/rosters'), get('league/' + prev + '/users')]);
+      const own = Object.fromEntries(PR.map((r) => [r.roster_id, r.owner_id]));
+      const tn = Object.fromEntries(PR.map((r) => { const u = PU.find((x) => x.user_id === r.owner_id) || {}; return [r.roster_id, ((u.metadata && u.metadata.team_name) || '').trim() || 'Team ' + (WHO[(u.display_name || '').toLowerCase()] || u.display_name || r.roster_id)]; }));
+      const last = Math.min(+(PL.settings || {}).last_scored_leg || 17, 17);
+      for (let w = 1; w <= last; w++) {
+        const arr = await get('league/' + prev + '/matchups/' + w);
+        const g = {}; for (const x of arr) if (x.matchup_id) (g[x.matchup_id] ||= []).push(x);
+        for (const q of Object.values(g)) if (q.length === 2) games.push({ season: PL.season, w, a: own[q[0].roster_id], b: own[q[1].roster_id], pa: +q[0].points || 0, pb: +q[1].points || 0, ta: tn[q[0].roster_id], tb: tn[q[1].roster_id] });
+      }
+      prev = PL.previous_league_id;
+    } catch (e) { break; }
+  }
+  for (const q of todo) {
+    const A = q[0].roster_id, B = q[1].roster_id, oa = ownerOf[A], ob = ownerOf[B];
+    const hist = games.filter((g) => (g.a === oa && g.b === ob) || (g.a === ob && g.b === oa)).filter((g) => g.pa || g.pb)
+      .map((g) => { const aFirst = g.a === oa; const sa = aFirst ? g.pa : g.pb, sb = aFirst ? g.pb : g.pa; return `${g.season} week ${g.w}: ${owner[A]} (${aFirst ? g.ta : g.tb}) ${sa.toFixed(2)} - ${owner[B]} (${aFirst ? g.tb : g.ta}) ${sb.toFixed(2)}, winner ${sa > sb ? owner[A] : sb > sa ? owner[B] : 'tie'}`; });
+    const label = bracket.some((m) => m.t1 && m.t2 && !m.w && [m.t1, m.t2].sort().join() === [A, B].sort().join()) ? 'playoff game' : cur >= start ? 'consolation game' : 'regular season game';
+    const sy = await ask(system, `Write a "match history" write-up for this week's game between ${owner[A]} (${team[A]}) and ${owner[B]} (${team[B]}), a ${label} in week ${cur}. About 150 words (135-165), 2-4 short paragraphs separated by blank lines. Focus on the history between these two managers: every past meeting below, who won, notable scores, and the series record. Then set up what's at stake this week. Don't predict a winner. Use only the facts given.
+
+Every past meeting between these two managers:
+${hist.join('\n') || 'They have never played each other before.'}
+
+Full league data:
+${facts}
+
+Reply with only JSON: {"title": "short headline under 50 characters", "body": "the write-up"}`);
+    posts.push({ id: Date.now() + 10 + A, date: new Date().toISOString(), kind: 'synopsis', season: league.season, week: cur, a: A, b: B, title: String(sy.title).trim(), body: String(sy.body).trim() });
+    console.log('Match history written:', team[A], 'vs', team[B]);
+  }
+} catch (err) { console.log('Skipping match history:', err.message); }
+
 // ---- Regular Live post ----
 const post = await ask(system, user);
 
@@ -251,7 +293,14 @@ try {
         let t = 0; for (const k in sc) if (typeof x.stats[k] === 'number') t += x.stats[k] * sc[k];
         pts[x.player_id] = Math.round(t * 100) / 100;
       }
-      fs.writeFileSync('projections.json', JSON.stringify({ season: league.season, week: cur, updated: new Date().toISOString(), pts }, null, 1) + '\n');
+      const info = {};
+      for (const x of arr) if (x && x.player && want.has(x.player_id)) info[x.player_id] = [`${x.player.first_name || ''} ${x.player.last_name || ''}`.trim(), x.player.position || '', x.player.team || ''];
+      const missing = [...want].filter((id) => !info[id]);
+      if (missing.length) try {
+        const all = await get('players/nfl');
+        for (const id of missing) { const x = all[id]; if (x) info[id] = [x.full_name || `${x.first_name || ''} ${x.last_name || ''}`.trim(), x.position || '', x.team || '']; }
+      } catch (e) { console.log('Could not load player names:', e.message); }
+      fs.writeFileSync('projections.json', JSON.stringify({ season: league.season, week: cur, updated: new Date().toISOString(), pts, info }, null, 1) + '\n');
       console.log('Saved projections for', Object.keys(pts).length, 'starters');
     }
   }
