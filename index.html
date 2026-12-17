@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Dam Chan Fam League</title>
+<meta name="claude:search" content="A playful fantasy football league home page for a six-team family league, with a playoff bracket, this week's matchups, standings shown as collectible trainer-style cards, and automatic weekly awards. Storm-red and black arcade styling with original cartoon creature mascots for each team. Explains football scoring in plain words for beginners.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f12);--ink:light-dark(#141416,#f3f3f5);--mut:light-dark(#5d5d66,#a9a9b4);--red:#ce1126;--blk:#141416;--zap:#ffd23f;--card:light-dark(#f4f4f6,#1b1b20);--line:light-dark(#e2e2e7,#2b2b33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,5vw,38px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:44px 0}
+.lede{color:var(--mut);max-width:62ch;margin:8px 0 22px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 85% 30%,rgba(0,0,0,.09) 0 8deg,transparent 8deg 22deg);pointer-events:none}
+.hero .wrap{position:relative;padding-top:22px;padding-bottom:34px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{background:var(--blk);color:var(--zap);font-weight:900;font-size:13px;padding:5px 11px;border-radius:99px}
+.hero h1{font-size:clamp(34px,7.5vw,64px);margin:18px 0 6px;text-shadow:4px 4px 0 var(--blk)}
+.sub{font-size:18px;font-weight:700;max-width:60ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+nav a{color:#fff;background:rgba(0,0,0,.28);padding:10px 14px;border-radius:10px;font-weight:900;text-decoration:none;font-size:15px}
+nav a:hover{background:var(--blk)}
+.bracket{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:14px;margin-top:26px;align-items:center}
+.semi{display:grid;gap:14px}
+.bx{background:var(--blk);border-radius:16px;padding:12px;box-shadow:6px 6px 0 rgba(0,0,0,.35)}
+.bx b.lbl{display:block;font-family:Bungee;font-weight:400;font-size:13px;color:var(--zap);margin-bottom:6px}
+.side{display:flex;align-items:center;gap:10px;padding:6px 4px}
+.side svg{width:52px;height:52px;flex:none}
+.side .nm{font-weight:900;line-height:1.15}
+.side .nm small{display:block;font-weight:700;color:#b9b9c4;font-size:13px}
+.side .pt{margin-left:auto;font-family:Bungee;font-size:22px}
+.vs{text-align:center;font-family:Bungee;color:var(--red);font-size:13px;margin:-2px 0}
+.final{text-align:center;background:var(--zap);color:var(--blk);border-radius:20px;padding:18px 12px;box-shadow:6px 6px 0 var(--blk)}
+.final h3{font-size:clamp(20px,3.6vw,30px)}
+.final p{margin:6px 0 0;font-weight:700;font-size:15px}
+.cup{width:min(140px,60%);height:auto;display:block;margin:4px auto 6px}
+@media(max-width:640px){.bracket{grid-template-columns:1fr}.cup{width:96px}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="top"><span class="tag" id="status">Season 2026</span><span class="tag" id="asof"></span></div>
+  <h1 id="lname">The Dam Chan Fam League</h1>
+  <p class="sub" id="hsub">Playoffs are here. Four teams left, two wins from the trophy.</p>
+  <nav><a href="#battles">This week</a><a href="#standings">Standings</a><a href="#awards">Awards</a><a href="#basics">Football 101</a></nav>
+  <div class="bracket">
+   <div class="semi" id="semis"></div>
+   <div class="final">
+    <svg class="cup" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 14h60v20c0 26-14 40-30 40S30 60 30 34z" fill="#141416"/><path d="M30 22H14c0 18 8 28 20 28M90 22h16c0 18-8 28-20 28" fill="none" stroke="#141416" stroke-width="7"/><path d="M52 72h16v16H52z" fill="#141416"/><rect x="34" y="88" width="52" height="14" rx="4" fill="#ce1126"/><path d="M60 26l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd23f"/></svg>
+    <h3>Championship</h3>
+    <p id="finalnote">Week 17 · semifinal winners meet here</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+#battles{background:var(--blk);color:#fff}
+#battles .lede{color:#b9b9c4}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.game{background:#222228;border-radius:16px;padding:14px}
+.game .kind{font-weight:900;font-size:13px;color:var(--zap);margin-bottom:8px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0}
+.row svg{width:44px;height:44px}
+.row .nm{font-weight:900;line-height:1.15}
+.row .pt{font-family:Bungee;font-size:20px}
+.hp{grid-column:2/4;height:10px;background:#33333b;border-radius:99px;overflow:hidden;margin-top:-4px}
+.hp i{display:block;height:100%;background:var(--zap);border-radius:99px}
+.row.win .hp i{background:#ff4d5e}
+.say{font-size:14px;color:#c9c9d2;margin:10px 0 0}
+</style>
+<section id="battles">
+ <div class="wrap">
+  <h2 id="bt">This week's battles</h2>
+  <p class="lede" id="bl">Each team's players earn points for what they do in real NFL games. Whoever has more points when the last game ends on Monday night wins.</p>
+  <div class="games" id="games"></div>
+ </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.tc{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px;position:relative}
+.tc.po{border-color:var(--red)}
+.tc .rk{position:absolute;top:10px;right:12px;font-family:Bungee;font-size:30px;color:var(--red)}
+.tc .art{border-radius:14px;height:120px;display:grid;place-items:center;margin-bottom:10px}
+.tc .art svg{height:104px;width:104px}
+.tc h3{font-size:19px}
+.tc .who{color:var(--mut);font-size:14px;font-weight:700;margin:2px 0 10px}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.st div{background:var(--bg);border-radius:10px;padding:6px 2px}
+.st b{display:block;font-family:Bungee;font-weight:400;font-size:18px}
+.st span{font-size:12px;color:var(--mut);font-weight:700}
+.form{display:flex;gap:4px;margin-top:10px;align-items:center;font-size:13px;color:var(--mut);font-weight:700}
+.form i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#fff}
+.form .W{background:var(--red)}.form .L{background:#777783}
+.cut{font-size:13px;font-weight:900;color:var(--red);margin-top:8px}
+</style>
+<section id="standings">
+ <div class="wrap">
+  <h2>Standings</h2>
+  <p class="lede">Teams are ranked by wins. If two teams have the same record, the one that scored more total points ranks higher. The top 4 made the playoffs.</p>
+  <div class="cards" id="cards"></div>
+ </div>
+</section>
+
+<style>
+#awards{background:var(--card)}
+.weeks{display:flex;gap:6px;padding-bottom:6px}
+.weeks button{flex:none;min-width:48px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:900}
+.weeks button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.a{background:var(--bg);border-radius:18px;padding:14px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;border-bottom:5px solid var(--red)}
+.a svg{width:64px;height:64px}
+.a h3{font-size:17px;color:var(--red)}
+.a .t{font-weight:900;margin:2px 0}
+.a p{margin:0;font-size:14px;color:var(--mut)}
+.season h3{margin:34px 0 4px;font-size:22px}
+</style>
+<section id="awards">
+ <div class="wrap">
+  <h2>Weekly awards</h2>
+  <p class="lede">Handed out automatically after every week. Tap a week to see who earned bragging rights, and who earned the shame.</p>
+  <div class="weeks scroll" id="weeks"></div>
+  <div class="aw" id="aw"></div>
+  <div class="season"><h3>Season awards</h3><div class="aw" id="saw"></div></div>
+ </div>
+</section>
+
+<style>
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.gl div{border-left:5px solid var(--zap);padding:4px 0 4px 12px}
+.gl b{display:block;font-size:17px}
+.gl p{margin:2px 0 0;color:var(--mut);font-size:15px}
+footer{background:var(--red);color:#fff;padding:22px 0;font-weight:700;font-size:14px}
+footer a{color:#fff}
+</style>
+<section id="basics">
+ <div class="wrap">
+  <h2>Football 101</h2>
+  <p class="lede">No football knowledge needed. Here's everything you need to follow along.</p>
+  <div class="gl">
+   <div><b>Your team</b><p>A squad of real NFL players you picked. When they do well in real games, you get points.</p></div>
+   <div><b>Starters vs. bench</b><p>Only players in your starting lineup score for you. Bench players are backups, so check your lineup before games start.</p></div>
+   <div><b>How points happen</b><p>Running or catching for yards, catching passes (1 point each catch here), and touchdowns (6 points) are the big ones.</p></div>
+   <div><b>The week</b><p>Games run Thursday night through Monday night. Points update live while games are on.</p></div>
+   <div><b>Injured or "bye"</b><p>A player on bye has no game that week, so he scores zero. Swap him out for someone on your bench.</p></div>
+   <div><b>Playoffs</b><p>The top 4 teams play semifinals in Week 15–16 and the winners meet for the title in Week 17. Everyone else plays for pride.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer><div class="wrap">Scores come from the league on Sleeper. <span id="foot"></span></div></footer>
+
+<script>
+{
+const LID='1397094931515863040';
+// Snapshot pulled from Sleeper on Dec 16, 2026 (after Week 14). Used whenever live data can't load.
+const SNAP={name:'The Dam Chan Fam League',season:'2026',start:15,done:14,cur:15,
+teams:{1:['CeeDeez Nuts','dambrochris04'],2:['Dafuck','jdambro89'],3:['Team HanDamChan','HanDamChan'],4:['Depression','depressedasian'],5:['Team itsbethe','itsbethe'],6:['olave garden','hiandiorio']},
+bracket:[[1,3],[2,4]],
+w:[null,
+[[158.26,146.2,175.86,167.56,128.96,127.52],[2,3,1,2,3,1]],
+[[146.6,157.06,147.02,137.62,153.58,155.46],[3,2,1,1,3,2]],
+[[192.34,169.14,125.56,130.98,145.58,159.38],[3,1,1,2,2,3]],
+[[197.48,122.4,148.92,136.22,129.32,170.22],[2,2,1,3,1,3]],
+[[203.36,178.84,137.4,140.04,137.5,175],[1,3,1,3,2,2]],
+[[146,119.62,113.3,128.26,158.28,117.62],[2,3,1,2,3,1]],
+[[173.54,177.18,121.92,132.42,168.58,142.92],[3,2,1,1,3,2]],
+[[171.76,127.8,144.36,174.58,161.28,173.48],[3,1,1,2,2,3]],
+[[199.86,128,159.46,115.26,159.14,150.24],[2,2,1,3,1,3]],
+[[154.02,155.52,175.34,197.16,170.26,145.74],[1,3,1,3,2,2]],
+[[136.04,148.96,156.56,180.34,135,128.86],[2,3,1,2,3,1]],
+[[156.92,190.94,148.14,166.3,144.54,173.74],[3,2,1,1,3,2]],
+[[117.46,157.42,150.88,131.66,134.44,136.52],[3,1,1,2,2,3]],
+[[175.98,152.54,130.14,210.98,139.98,157.46],[2,2,1,3,1,3]],
+[[0,0,0,0,0,0],[1,2,1,2,3,3]]],
+asof:'Updated Wed, Dec 16'};
+
+const PAL=[['#ce1126','#ff8a96'],['#2a2a33','#8e8ea0'],['#f2b705','#fff0a6'],['#1f6feb','#9cc4ff'],['#14a37f','#9be7d1'],['#8b3fd9','#d7b5ff']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=n=>n.toFixed(1);
+
+// Original cartoon mascots: same friendly blob, different ears, colour and markings per team
+function mon(id,mood){
+ const k=(id-1)%6,[c,l]=PAL[k];
+ const ears=[
+  '<path d="M26 40 18 10 44 30M74 40 82 10 56 30" fill="'+c+'"/>',
+  '<circle cx="26" cy="28" r="12" fill="'+c+'"/><circle cx="74" cy="28" r="12" fill="'+c+'"/>',
+  '<path d="M34 26 28 4 44 22M66 26 72 4 56 22" fill="'+c+'"/><path d="M50 18 54 4 60 14" fill="'+c+'"/>',
+  '<path d="M22 44C8 36 10 18 24 22L38 32M78 44C92 36 90 18 76 22L62 32" fill="'+c+'"/>',
+  '<path d="M50 22C44 8 52 2 58 6 54 10 54 16 50 22" fill="'+c+'"/><ellipse cx="22" cy="40" rx="8" ry="14" fill="'+c+'"/><ellipse cx="78" cy="40" rx="8" ry="14" fill="'+c+'"/>',
+  '<path d="M30 30 20 8 40 24M70 30 80 8 60 24" fill="'+c+'"/><circle cx="20" cy="8" r="5" fill="#ffd23f"/><circle cx="80" cy="8" r="5" fill="#ffd23f"/>'][k];
+ const mark=['<path d="M44 36 54 50 47 52 56 66" stroke="#ffd23f" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  '<ellipse cx="50" cy="74" rx="18" ry="10" fill="'+l+'"/>',
+  '<path d="M38 30h24" stroke="#141416" stroke-width="4" stroke-linecap="round"/>',
+  '<circle cx="50" cy="76" r="7" fill="'+l+'"/>',
+  '<path d="M36 34q14-8 28 0" stroke="'+l+'" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  '<path d="M50 30l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffd23f"/>'][k];
+ const sad=mood==='sad';
+ const eyes=sad?'<path d="M34 52q5-5 10 0M56 52q5-5 10 0" stroke="#141416" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  :'<circle cx="39" cy="52" r="6" fill="#141416"/><circle cx="61" cy="52" r="6" fill="#141416"/><circle cx="41" cy="50" r="2" fill="#fff"/><circle cx="63" cy="50" r="2" fill="#fff"/>';
+ const mouth=sad?'<path d="M43 70q7-6 14 0" stroke="#141416" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+  :'<path d="M42 64q8 9 16 0" stroke="#141416" stroke-width="3.5" fill="#141416" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 100 100" aria-hidden="true">'+ears+'<ellipse cx="50" cy="94" rx="26" ry="4" fill="rgba(0,0,0,.18)"/><path d="M50 22c22 0 34 18 34 40S70 92 50 92 16 84 16 62s12-40 34-40z" fill="'+c+'" stroke="#141416" stroke-width="3"/>'+mark+eyes+'<circle cx="30" cy="64" r="5" fill="#ff8a96" opacity=".8"/><circle cx="70" cy="64" r="5" fill="#ff8a96" opacity=".8"/>'+mouth+'</svg>';
+}
+
+function pairs(D,wk){const [p,m]=D.w[wk];const g={};m.forEach((id,i)=>{(g[id]=g[id]||[]).push(i+1)});return Object.values(g).filter(x=>x.length===2).map(([a,b])=>({a,b,pa:p[a-1],pb:p[b-1]}))}
+
+function table(D){
+ const ids=Object.keys(D.teams).map(Number),T={};
+ ids.forEach(i=>T[i]={id:i,w:0,l:0,t:0,pf:0,pa:0,res:[],hi:0});
+ for(let wk=1;wk<=Math.min(D.done,D.start-1);wk++)pairs(D,wk).forEach(({a,b,pa,pb})=>{
+  T[a].pf+=pa;T[b].pf+=pb;T[a].pa+=pb;T[b].pa+=pa;
+  const r=pa>pb?['W','L']:pa<pb?['L','W']:['T','T'];
+  [[a,r[0]],[b,r[1]]].forEach(([x,o])=>{T[x].res.push(o);o==='W'?T[x].w++:o==='L'?T[x].l++:T[x].t++});
+ });
+ return Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf);
+}
+const nm=(D,i)=>esc(D.teams[i][0]),hd=(D,i)=>esc(D.teams[i][1]);
+
+function render(D){
+ document.getElementById('lname').textContent=D.name;
+ document.getElementById('asof').textContent=D.asof;
+ const T=table(D),seed={};T.forEach((t,i)=>seed[t.id]=i+1);
+ const po=D.cur>=D.start;
+ document.getElementById('status').textContent=po?'Playoffs · Week '+D.cur:'Week '+D.cur;
+ // hero bracket
+ document.getElementById('semis').innerHTML=D.bracket.map(([a,b],i)=>{
+  const [p]=D.w[D.start]||[[]];const pa=p[a-1]||0,pb=p[b-1]||0;
+  const s=x=>'<div class="side">'+mon(x)+'<div class="nm">'+nm(D,x)+'<small>#'+seed[x]+' seed · '+hd(D,x)+'</small></div><span class="pt">'+f1(x===a?pa:pb)+'</span></div>';
+  return '<div class="bx"><b class="lbl">Semifinal '+(i+1)+'</b>'+s(a)+'<div class="vs">VS</div>'+s(b)+'</div>';
+ }).join('');
+ // this week
+ const wk=D.cur,live=D.w[wk],started=live&&live[0].some(v=>v>0);
+ document.getElementById('bt').textContent='Week '+wk+' battles';
+ if(!started)document.getElementById('bl').textContent='Games kick off Thursday, so everyone starts at zero. Each team\'s players earn points for what they do in real NFL games. Whoever has more by the end of Monday night wins.';
+ const inB=(a,b)=>D.bracket.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+ const ps=live?pairs(D,wk):[];
+ document.getElementById('games').innerHTML=ps.map(({a,b,pa,pb})=>{
+  const mx=Math.max(pa,pb,1),semi=po&&inB(a,b);
+  const r=(x,p,o)=>'<div class="row'+(started&&p>o?' win':'')+'">'+mon(x)+'<div class="nm">'+nm(D,x)+'</div><span class="pt">'+f1(p)+'</span><div class="hp"><i style="width:'+(p/mx*100)+'%"></i></div></div>';
+  const kind=po?(semi?'Semifinal · winner goes to the championship':'Consolation · playing for pride'):'Regular season';
+  const say=!started?'Not started yet.':pa===pb?'Dead even right now.':(pa>pb?nm(D,a):nm(D,b))+' leads by '+f1(Math.abs(pa-pb))+'.';
+  return '<div class="game"><div class="kind">'+kind+'</div>'+r(a,pa,pb)+r(b,pb,pa)+'<p class="say">'+say+'</p></div>';
+ }).join('');
+ // standings
+ const S=D.start-1;
+ document.getElementById('cards').innerHTML=T.map((t,i)=>{
+  const k=(t.id-1)%6,last=t.res.slice(-5);
+  return '<div class="tc'+(i<4?' po':'')+'"><span class="rk">'+(i+1)+'</span><div class="art" style="background:'+PAL[k][1]+'">'+mon(t.id)+'</div><h3>'+nm(D,t.id)+'</h3><div class="who">'+hd(D,t.id)+'</div><div class="st"><div><b>'+t.w+'-'+t.l+(t.t?'-'+t.t:'')+'</b><span>Record</span></div><div><b>'+Math.round(t.pf)+'</b><span>Points</span></div><div><b>'+Math.round(t.pf/Math.max(t.res.length,1))+'</b><span>Per week</span></div></div><div class="form">Last 5: '+last.map(r=>'<i class="'+r+'">'+r+'</i>').join('')+'</div>'+(i<4&&D.done>=S?'<div class="cut">Made the playoffs</div>':'')+'</div>';
+ }).join('');
+ // awards
+ const wb=document.getElementById('weeks');
+ const doneW=[];for(let x=1;x<=D.done;x++)doneW.push(x);
+ wb.innerHTML=doneW.map(x=>'<button type="button" data-w="'+x+'" aria-pressed="false">W'+x+'</button>').join('');
+ wb.onclick=e=>{const b=e.target.closest('button');if(b)awards(D,+b.dataset.w)};
+ awards(D,D.done);
+ const lb=wb.querySelector('button:last-child');if(lb)wb.scrollLeft=wb.scrollWidth;
+ season(D,T);
+ document.getElementById('foot').textContent=D.live?'Live from Sleeper, refreshes every 2 minutes on game days.':'Showing the latest saved scores ('+D.asof.replace('Updated ','')+').';
+}
+
+const card=(id,title,who,txt,mood)=>'<div class="a">'+mon(id,mood)+'<div><h3>'+title+'</h3><div class="t">'+who+'</div><p>'+txt+'</p></div></div>';
+function awards(D,wk){
+ document.querySelectorAll('#weeks button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===wk));
+ const ps=pairs(D,wk),sc=D.w[wk][0].map((p,i)=>({id:i+1,p})).filter(x=>D.teams[x.id]);
+ const hi=sc.reduce((a,b)=>b.p>a.p?b:a),lo=sc.reduce((a,b)=>b.p<a.p?b:a);
+ const g=ps.map(x=>({...x,m:Math.abs(x.pa-x.pb),w:x.pa>=x.pb?x.a:x.b,l:x.pa>=x.pb?x.b:x.a,wp:Math.max(x.pa,x.pb),lp:Math.min(x.pa,x.pb)}));
+ const blow=g.reduce((a,b)=>b.m>a.m?b:a),close=g.reduce((a,b)=>b.m<a.m?b:a);
+ const unl=g.reduce((a,b)=>b.lp>a.lp?b:a),luck=g.reduce((a,b)=>b.wp<a.wp?b:a);
+ const n=i=>nm(D,i);
+ document.getElementById('aw').innerHTML=[
+  card(hi.id,'Storm Surge',n(hi.id)+' · '+f1(hi.p),'Highest score of the week. Time for a victory celebration.'),
+  card(lo.id,'Fainted',n(lo.id)+' · '+f1(lo.p),'Lowest score of the week. Maybe check that lineup next time.','sad'),
+  card(blow.w,'Critical Hit',n(blow.w)+' beat '+n(blow.l),'Biggest win of the week, by '+f1(blow.m)+' points.'),
+  card(close.w,'Photo Finish',n(close.w)+' edged '+n(close.l),'Closest game of the week. Won by just '+f1(close.m)+' points.'),
+  card(unl.l,'Struck by Lightning',n(unl.l)+' · '+f1(unl.lp),'Best score that still lost. Just bad luck with the matchup.','sad'),
+  card(luck.w,'Lucky Charm',n(luck.w)+' · '+f1(luck.wp),'Won with the lowest winning score. Sometimes it\'s better to be lucky.')
+ ].join('');
+}
+function season(D,T){
+ let best={p:0};for(let wk=1;wk<=D.done;wk++)D.w[wk][0].forEach((p,i)=>{if(p>best.p)best={p,id:i+1,wk}});
+ const most=T.reduce((a,b)=>b.pf>a.pf?b:a),bul=T.reduce((a,b)=>b.pa>a.pa?b:a);
+ let st={n:0};T.forEach(t=>{let c=0;t.res.forEach(r=>{c=r==='W'?c+1:0;if(c>st.n)st={n:c,id:t.id}})});
+ document.getElementById('saw').innerHTML=[
+  card(best.id,'Category 5',nm(D,best.id)+' · '+f1(best.p),'Biggest single week of the season (Week '+best.wk+').'),
+  card(most.id,'Point Machine',nm(D,most.id)+' · '+Math.round(most.pf),'Most total points this season.'),
+  card(st.id,'On a Heater',nm(D,st.id)+' · '+st.n+' straight wins','Longest winning streak of the season.'),
+  card(bul.id,'Rough Schedule',nm(D,bul.id)+' · '+Math.round(bul.pa)+' against','Opponents scored the most points against this team. Nobody had it harder.','sad')
+ ].join('');
+}
+
+render(SNAP);
+
+// Live mode: works when the page is hosted on its own site. Inside Claude, the saved snapshot above is used.
+async function live(){
+ try{
+  const g=u=>fetch('https://api.sleeper.app/v1/'+u).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const [L,U,R,S,B]=await Promise.all([g('league/'+LID),g('league/'+LID+'/users'),g('league/'+LID+'/rosters'),g('state/nfl'),g('league/'+LID+'/winners_bracket')]);
+  const st=L.settings||{},un={};U.forEach(u=>un[u.user_id]=u);
+  const teams={};R.forEach(r=>{const u=un[r.owner_id]||{},h=u.display_name||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||'Team '+h,h]});
+  const cur=Math.min(Math.max(+S.display_week||+S.week||1,1),17),done=Math.min(+st.last_scored_leg||cur-1,17);
+  const n=Object.keys(teams).length,w=[null];
+  const M=await Promise.all(Array.from({length:Math.max(cur,done)},(_,i)=>g('league/'+LID+'/matchups/'+(i+1))));
+  M.forEach(arr=>{const p=Array(n).fill(0),m=Array(n).fill(0);arr.forEach(x=>{p[x.roster_id-1]=+x.points||0;m[x.roster_id-1]=x.matchup_id||0});w.push([p,m])});
+  const start=+st.playoff_week_start||15;
+  const bracket=(B||[]).filter(x=>x.r===1&&x.t1&&x.t2).map(x=>[x.t1,x.t2]);
+  const now=new Date();
+  render({name:L.name,season:L.season,start,done,cur:Math.max(cur,done),teams,bracket:bracket.length?bracket:SNAP.bracket,w,live:true,asof:'Updated '+now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})});
+ }catch(e){}
+}
+live();setInterval(()=>{const d=new Date().getDay();if([0,1,4].includes(d))live()},120000);
+}
+</script>
+</body>
+</html>
