@@ -2,8 +2,13 @@ name: Live post
 
 on:
   schedule:
-    - cron: '17 11,23 * * *'   # every 12 hours: 6:17 am and 6:17 pm Eastern (winter time)
-  workflow_dispatch:            # lets you run it by hand from the Actions tab
+    - cron: '7 * * * *'   # checks every hour; the script only posts when something is due
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Post everything that is due right now (skip the Wednesday 7am and 48-hour timing)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -18,15 +23,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Write a new post
+      - name: Check what's due and write it
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FORCE: ${{ inputs.force }}
         run: node scripts/post.mjs
       - name: Save it to the site
         run: |
           git config user.name "league-bot"
           git config user.email "league-bot@users.noreply.github.com"
-          git add posts.json projections.json 2>/dev/null || git add posts.json
-          git diff --cached --quiet || git commit -m "New Live post"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "League bot update"
           git pull --rebase origin main
           git push
