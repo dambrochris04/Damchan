@@ -1,0 +1,111 @@
+// Writes one new Live post into posts.json using Sleeper data + Claude.
+// Runs from the GitHub Action every 12 hours. Needs the ANTHROPIC_API_KEY secret.
+import fs from 'node:fs';
+
+const LID = '1397094931515863040';
+const FILE = 'posts.json';
+const KEY = process.env.ANTHROPIC_API_KEY;
+if (!KEY) { console.error('Missing ANTHROPIC_API_KEY secret'); process.exit(1); }
+
+const get = async (u) => {
+  const r = await fetch('https://api.sleeper.app/v1/' + u);
+  if (!r.ok) throw new Error('Sleeper ' + u + ' ' + r.status);
+  return r.json();
+};
+
+const posts = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : [];
+
+const [league, users, rosters, state, bracket, losers] = await Promise.all([
+  get('league/' + LID), get('league/' + LID + '/users'), get('league/' + LID + '/rosters'),
+  get('state/nfl'), get('league/' + LID + '/winners_bracket').catch(() => []),
+  get('league/' + LID + '/losers_bracket').catch(() => []),
+]);
+
+const st = league.settings || {};
+const byUser = Object.fromEntries(users.map((u) => [u.user_id, u]));
+const team = {};
+for (const r of rosters) {
+  const u = byUser[r.owner_id] || {};
+  const h = u.display_name || 'Team ' + r.roster_id;
+  team[r.roster_id] = ((u.metadata && u.metadata.team_name) || '').trim() || 'Team ' + h;
+}
+const cur = Math.min(Math.max(+state.display_week || +state.week || 1, 1), 17);
+const done = Math.min(+st.last_scored_leg || 0, 17);
+const start = +st.playoff_week_start || 15;
+const inSeason = league.status === 'in_season' || league.status === 'post_season';
+
+const weeks = [];
+if (inSeason) {
+  for (let w = 1; w <= Math.max(cur, done); w++) weeks[w] = await get('league/' + LID + '/matchups/' + w);
+}
+const pairs = (w) => {
+  const g = {};
+  for (const x of weeks[w] || []) if (x.matchup_id) (g[x.matchup_id] ||= []).push(x);
+  return Object.values(g).filter((p) => p.length === 2);
+};
+const line = (p) => `${team[p[0].roster_id]} ${(+p[0].points || 0).toFixed(2)} vs ${team[p[1].roster_id]} ${(+p[1].points || 0).toFixed(2)}`;
+
+const table = rosters.map((r) => {
+  const s = r.settings || {};
+  return { id: r.roster_id, w: s.wins || 0, l: s.losses || 0, t: s.ties || 0,
+    pf: (s.fpts || 0) + (s.fpts_decimal || 0) / 100, pa: (s.fpts_against || 0) + (s.fpts_against_decimal || 0) / 100,
+    streak: (r.metadata && r.metadata.streak) || '' };
+}).sort((a, b) => b.w - a.w || b.pf - a.pf);
+
+let best = null;
+for (let w = 1; w <= done; w++) for (const x of weeks[w] || []) if (!best || x.points > best.p) best = { p: x.points, id: x.roster_id, w };
+
+const facts = [
+  `League: ${league.name}, season ${league.season}, status ${league.status}. ${rosters.length} teams.`,
+  `NFL week now: ${cur}. Last fully scored week: ${done}. Playoffs start week ${start} with ${st.playoff_teams || 4} teams; championship is week 17.`,
+  'Standings (rank. team record, points for, points against, streak):',
+  ...table.map((t, i) => `${i + 1}. ${team[t.id]} ${t.w}-${t.l}${t.t ? '-' + t.t : ''}, ${t.pf.toFixed(1)} PF, ${t.pa.toFixed(1)} PA, streak ${t.streak}`),
+  done ? `Last scored week (${done}) results: ` + pairs(done).map(line).join('; ') : '',
+  cur > done && weeks[cur] ? `This week (${cur}) live scores so far: ` + pairs(cur).map(line).join('; ') : '',
+  best ? `Season-high single week: ${team[best.id]} with ${best.p.toFixed(2)} in week ${best.w}.` : '',
+  bracket.length ? 'Playoff bracket (winners): ' + JSON.stringify(bracket.map((m) => ({ round: m.r, t1: team[m.t1] || null, t2: team[m.t2] || null, winner: team[m.w] || null, place: m.p || null }))) : '',
+  losers.length ? 'Consolation bracket: ' + JSON.stringify(losers.map((m) => ({ round: m.r, t1: team[m.t1] || null, t2: team[m.t2] || null, winner: team[m.w] || null }))) : '',
+].filter(Boolean).join('\n');
+
+const angles = [
+  'a preview or live update of this week\'s matchups',
+  'the standings or playoff picture and what is at stake',
+  'an awards-style spotlight: best score, worst score, biggest blowout or closest game from the last scored week',
+  'a spotlight on one team: how its season has gone and what comes next',
+  'a fun stat or record from the season, explained simply',
+  'a beginner-friendly football or fantasy tip tied to something happening in this league',
+];
+const angle = angles[posts.length % angles.length];
+const recent = posts.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 8)
+  .map((p) => `- ${p.title}: ${String(p.body).slice(0, 160)}`).join('\n');
+const now = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' });
+
+const system = `You write short, fun posts for a family fantasy football league website. The family loves Pokémon-style monster-battle fun and are huge Carolina Hurricanes fans, so light hockey comparisons and playful battle language are welcome (never use Pokémon character or brand names). Most of them don't know football well: explain any football term in plain words. Keep it friendly, playful, family-safe, and never mean. Only use facts from the data you are given; never invent scores, players, injuries or people. Refer to teams by their team names.`;
+
+const user = `It is ${now} (Eastern). Write ONE new post for the league's Live feed, about 150 words (140-170), in 2-3 short paragraphs separated by a blank line.
+
+Today's angle: ${angle}. If the data doesn't support that angle (for example it's the off-season), pick another angle that fits.
+
+Don't repeat these recent posts' topics or jokes:
+${recent || '(none yet)'}
+
+League data:
+${facts}
+
+Reply with only JSON: {"title": "short catchy headline, under 60 characters", "body": "the post", "team": roster_id number of the team the post is mostly about, or null}
+Roster ids: ${Object.entries(team).map(([id, n]) => `${id}=${n}`).join(', ')}`;
+
+const res = await fetch('https://api.anthropic.com/v1/messages', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
+  body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 900, system, messages: [{ role: 'user', content: user }] }),
+});
+if (!res.ok) { console.error('Claude API error', res.status, await res.text()); process.exit(1); }
+const out = await res.json();
+const text = (out.content || []).map((c) => c.text || '').join('').replace(/^```(json)?|```$/gm, '').trim();
+const post = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+if (!post.title || !post.body) throw new Error('Bad post: ' + text);
+
+posts.push({ id: Date.now(), date: new Date().toISOString(), team: post.team ?? null, title: String(post.title).trim(), body: String(post.body).trim() });
+fs.writeFileSync(FILE, JSON.stringify(posts, null, 2) + '\n');
+console.log('Posted:', post.title);
