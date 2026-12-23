@@ -7,6 +7,9 @@
 //                     pauses until the next season's league is in season on Sleeper.
 // Every post is kept in posts.json forever (the site only shows the newest 10 on the Live tab), and the
 // bot reads that archive as "league lore" so new writing can call back to earlier seasons and storylines.
+// Pictures: Weekly Recaps and Champion posts get an AI picture made with OpenAI's image model, using the
+// managers' photos in the photos/ folder (photos/dambro.jpg, photos/mom.jpg ...). Needs the OPENAI_API_KEY secret;
+// without it (or without photos) the posts still go up, just without a picture.
 // Needs the ANTHROPIC_API_KEY secret. Run it by hand with "force" ticked to post whatever is due right now.
 import fs from 'node:fs';
 
@@ -14,8 +17,21 @@ const START_LEAGUE = '1397094931515863040';
 const COMMISH = '868007722128429056'; // Dambro's Sleeper user id, used to find next year's renewed league
 const FILE = 'posts.json';
 const WHO = { dambrochris04: 'Dambro', handamchan: 'Hannah', jdambro89: 'Mom', depressedasian: 'Martin', itsbethe: 'Beth', hiandiorio: 'Hailey' };
+// Team names to use when a manager hasn't named their team on Sleeper
+const TEAMNAME = { handamchan: 'Team HanDamChan', itsbethe: 'Team itsbethe' };
+// Fun facts about each manager, for callbacks and jokes in posts (keep it light and kind)
+const NOTES = {
+  Martin: 'married to Hannah; Chicago Bears fan; Pokémon fan; Carolina Hurricanes fan',
+  Hannah: 'married to Martin; Dambro\'s sister; Josh Allen and Buffalo Bills fan; Carolina Hurricanes fan',
+  Mom: 'first name Julianne, but always call her Mom; Dambro and Hannah\'s mom; massive Carolina Hurricanes fan; Chicago Bears fan; knows nothing about football (be kind about it, and explain things for her)',
+  Dambro: 'the commissioner who built this site; married to Hailey; New Orleans Saints fan and Los Angeles Rams fan; Hannah\'s brother; Mom is his mom',
+  Hailey: 'married to Dambro; Los Angeles Rams fan who typically drafts all Rams players; Carolina Hurricanes fan',
+  Beth: 'Hannah\'s friend; huge Carolina Hurricanes fan; knows nothing about football (be kind about it, and explain things for her)',
+};
 const KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
 const FORCE = process.env.FORCE === 'true';
+const OPENAI = (process.env.OPENAI_API_KEY || '').trim();
+const IMAGE_MODEL = (process.env.IMAGE_MODEL || 'gpt-image-2.5-sunburst').trim();
 if (!KEY) { console.error('Missing ANTHROPIC_API_KEY secret'); process.exit(1); }
 
 const get = async (u) => {
@@ -71,7 +87,7 @@ for (const r of rosters) {
   const u = byUser[r.owner_id] || {};
   const dn = u.display_name || '';
   owner[r.roster_id] = WHO[dn.toLowerCase()] || dn || 'Team ' + r.roster_id;
-  team[r.roster_id] = ((u.metadata && u.metadata.team_name) || '').trim() || 'Team ' + owner[r.roster_id];
+  team[r.roster_id] = ((u.metadata && u.metadata.team_name) || '').trim() || TEAMNAME[dn.toLowerCase()] || 'Team ' + owner[r.roster_id];
 }
 const ids = Object.keys(team).map(Number);
 
@@ -115,6 +131,7 @@ const facts = [
   `League: ${league.name}, season ${league.season}, ${ids.length} teams. Regular season is weeks 1-${start - 1}. Playoffs: top ${pTeams} teams, weeks ${start}-${finalWeek}; the championship game is week ${finalWeek}.`,
   `Last finished week: ${completed}. Next week: ${upcoming <= finalWeek ? upcoming : 'none (season over)'}.`,
   'Managers (team = person): ' + ids.map((id) => `${team[id]} = ${owner[id]}`).join('; '),
+  'About the managers (use for an occasional fun callback when it fits; never force it, never repeat the same one every post): ' + Object.entries(NOTES).map(([n, t]) => `${n}: ${t}`).join('. '),
   'Regular season standings (rank. team (manager) record, points for, points against, results oldest to newest):',
   ...table.map((t, i) => `${i + 1}. ${team[t.id]} (${owner[t.id]}) ${rec(t)}, ${t.pf.toFixed(1)} PF, ${t.pa.toFixed(1)} PA, ${t.res.join('')}`),
   completed ? `Week ${completed} results: ` + pairs(completed).map(line).join('; ') : '',
@@ -299,7 +316,7 @@ Reply with only JSON: {"title": "short headline under 50 characters", "body": "t
       try {
         const [PL, PR, PU] = await Promise.all([get('league/' + prev), get('league/' + prev + '/rosters'), get('league/' + prev + '/users')]);
         const own = Object.fromEntries(PR.map((r) => [r.roster_id, r.owner_id]));
-        const tn = Object.fromEntries(PR.map((r) => { const u = PU.find((x) => x.user_id === r.owner_id) || {}; return [r.roster_id, ((u.metadata && u.metadata.team_name) || '').trim() || 'Team ' + (WHO[(u.display_name || '').toLowerCase()] || u.display_name || r.roster_id)]; }));
+        const tn = Object.fromEntries(PR.map((r) => { const u = PU.find((x) => x.user_id === r.owner_id) || {}; return [r.roster_id, ((u.metadata && u.metadata.team_name) || '').trim() || TEAMNAME[(u.display_name || '').toLowerCase()] || 'Team ' + (WHO[(u.display_name || '').toLowerCase()] || u.display_name || r.roster_id)]; }));
         const last = Math.min(+(PL.settings || {}).last_scored_leg || 17, 18);
         for (let w = 1; w <= last; w++) {
           const arr = await get('league/' + prev + '/matchups/' + w);
@@ -394,6 +411,63 @@ Reply with only JSON: {"title": "headline under 60 characters", "body": "the cha
     console.log('Champion post written');
   });
 }
+
+// =====================================================================
+// PICTURES for Weekly Recaps and Champion posts (retries up to 3 times if the image service fails)
+// =====================================================================
+function photoFor(name) {
+  const base = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG']) { const f = `photos/${base}.${ext}`; if (fs.existsSync(f)) return f; }
+  return null;
+}
+const needImage = posts.filter((x) => ['recap', 'champion'].includes(x.kind) && String(x.season) === String(league.season) && !x.image && (x.imgTries || 0) < 3);
+if (needImage.length && !OPENAI) console.log('No OPENAI_API_KEY secret, so no pictures this time.');
+if (needImage.length && OPENAI) for (const post of needImage) await safely('picture', async () => {
+  post.imgTries = (post.imgTries || 0) + 1; save();
+  const everyone = ids.map((id) => owner[id]);
+  const withPhotos = everyone.filter((n) => photoFor(n));
+  if (!withPhotos.length) { console.log('No manager photos in the photos/ folder yet, so no picture.'); post.imgTries = 3; save(); return; }
+  // Claude turns the post into a picture idea and picks who is in it
+  const idea = await ask(`Turn this post into ONE funny, family-friendly picture idea for the top of the post. ${post.kind === 'champion' ? `It must star the champion, ${owner[post.team]}, celebrating, like a banner-raising night at a hockey arena.` : 'Show the single biggest or funniest moment of the week, starring the 1 to 4 managers most involved.'}
+Style: a bright, playful cartoon illustration with big expressive faces, set in a red-and-black hockey arena or on a football field. No words, letters, numbers, logos, real team uniforms or brand characters anywhere in the picture. Nothing mean or embarrassing; gentle silly humor only.
+People you can use (they have photos): ${withPhotos.join(', ')}.
+
+The post:
+${post.title}
+${String(post.body).slice(0, 5000)}
+
+Reply with only JSON: {"title": "one-sentence description of the picture for people who can't see it", "body": "the scene for the illustrator, 60-120 words, naming each person by name and saying what they are doing", "people": ["names from the list"]}`);
+  const people = (Array.isArray(idea.people) ? idea.people : []).filter((n) => withPhotos.includes(n)).slice(0, 4);
+  if (post.kind === 'champion' && !people.includes(owner[post.team]) && withPhotos.includes(owner[post.team])) people.unshift(owner[post.team]);
+  if (!people.length) people.push(withPhotos[0]);
+  const form = new FormData();
+  form.append('model', IMAGE_MODEL);
+  people.forEach((n) => { const f = photoFor(n); form.append('image[]', new Blob([fs.readFileSync(f)], { type: f.toLowerCase().endsWith('png') ? 'image/png' : f.toLowerCase().endsWith('webp') ? 'image/webp' : 'image/jpeg' }), n + '.' + f.split('.').pop()); });
+  const refs = people.map((n, i) => `reference photo ${i + 1} is ${n}`).join('; ');
+  const prompt = `${idea.body}\n\nUse the reference photos for the people's faces so each person is clearly recognizable (${refs}). Draw everyone in the same bright, playful cartoon style with big expressive faces. Family-friendly. No words, letters, numbers or logos anywhere.`;
+  form.append('prompt', prompt);
+  form.append('size', '1536x1024');
+  form.append('quality', 'medium');
+  form.append('output_format', 'jpeg');
+  let r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + OPENAI }, body: form });
+  if (!r.ok) {
+    const err = await r.text();
+    console.log('Image service said:', r.status, err.slice(0, 400));
+    if (r.status === 400 && /size|quality|output_format/i.test(err)) { // try again with the plainest settings
+      const f2 = new FormData(); f2.append('model', IMAGE_MODEL); for (const [k, v] of form.entries()) if (k === 'image[]') f2.append(k, v, v.name); f2.append('prompt', prompt);
+      r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + OPENAI }, body: f2 });
+      if (!r.ok) { console.log('Image service said:', r.status, (await r.text()).slice(0, 400)); return; }
+    } else return;
+  }
+  const out = await r.json();
+  const b64 = out.data && out.data[0] && out.data[0].b64_json;
+  if (!b64) { console.log('Image service returned no picture.'); return; }
+  fs.mkdirSync('images', { recursive: true });
+  const file = `images/${post.season}-w${post.week}-${post.kind}.jpg`;
+  fs.writeFileSync(file, Buffer.from(b64, 'base64'));
+  post.image = file; post.imageAlt = String(idea.title).trim(); delete post.imgTries; save();
+  console.log('Picture saved:', file, 'with', people.join(', '));
+});
 
 // =====================================================================
 // PROJECTIONS for the week being played (the site's backup copy)
