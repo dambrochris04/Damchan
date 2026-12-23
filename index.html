@@ -119,6 +119,7 @@ nav a[aria-current=page]::before{content:"▶ ";color:var(--red)}
 .new{display:inline-block;background:var(--red);color:#fff;padding:1px 7px;border-radius:5px;margin-right:6px}
 .kt{display:inline-block;background:var(--blk);color:#fff;padding:1px 7px;border-radius:5px;margin-right:6px}
 .kt.gold{background:#f5c400;color:#111114}
+.pimg{display:block;width:100%;max-height:520px;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:3px solid var(--edge);margin:4px 0 12px;background:var(--bg)}
 .post.k-champion{border-color:#f5c400;box-shadow:inset 0 0 0 3px var(--box),inset 0 0 0 6px #f5c400}
 .rm{margin-top:4px;height:44px;padding:0 14px;border-radius:10px;border:3px solid var(--edge);background:var(--box);color:var(--ink);font:700 15px "Pixelify Sans",monospace}
 .more{margin-top:16px;height:44px;padding:0 18px;border-radius:10px;border:3px solid var(--edge);background:var(--box);color:var(--ink);font:700 16px "Pixelify Sans",monospace}
@@ -416,9 +417,11 @@ footer{background:var(--blk);color:#fff;padding:20px 0;font-weight:700;font-size
 const LID='1397094931515863040';
 // Who's who: Sleeper username -> name shown on the site
 const WHO={dambrochris04:'Dambro',handamchan:'Hannah',jdambro89:'Mom',depressedasian:'Martin',itsbethe:'Beth',hiandiorio:'Hailey'};
+// Team names to use when a manager hasn't named their team on Sleeper
+const TEAMNAME={handamchan:'Team HanDamChan',itsbethe:'Team itsbethe'};
 // Snapshot pulled from Sleeper on Dec 16, 2026 (after Week 14). Used whenever live data can't load.
 const SNAP={name:'The Dam Chan Fam League',season:'2026',start:15,final:16,done:14,cur:15,
-teams:{1:['CeeDeez Nuts','Dambro'],2:['Dafuck','Mom'],3:['Team Hannah','Hannah'],4:['Depression','Martin'],5:['Team Beth','Beth'],6:['olave garden','Hailey']},
+teams:{1:['CeeDeez Nuts','Dambro'],2:['Dafuck','Mom'],3:['Team HanDamChan','Hannah'],4:['Depression','Martin'],5:['Team itsbethe','Beth'],6:['olave garden','Hailey']},
 bracket:[[1,3],[2,4]],
 uids:{1:'868007722128429056',2:'1397244005980368896',3:'1397256789753372672',4:'1397257775561605120',5:'1397305980189933568',6:'1130259417305481216'},pt:4,
 braw:[{r:1,m:1,t1:1,t2:3,w:null,l:null},{r:1,m:2,t1:2,t2:4,w:null,l:null},{r:2,m:3,p:1,w:null,l:null},{r:2,m:4,p:3,w:null,l:null}],
@@ -593,7 +596,7 @@ function drawPosts(){
   const paras=String(p.body).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean),long=paras.length>4;
   const body=paras.map((x,k)=>'<p'+(long&&k>=3?' class="more-p" hidden':'')+'>'+esc(x)+'</p>').join('')+(long?'<button type="button" class="rm" data-l="Read the full '+(p.kind==='champion'?'champion post':(TAG[p.kind]||'post').toLowerCase())+' ▾">Read the full '+(p.kind==='champion'?'champion post':(TAG[p.kind]||'post').toLowerCase())+' ▾</button>':'');
   const tag=TAG[p.kind]?'<span class="kt'+(p.kind==='champion'?' gold':'')+'">'+TAG[p.kind]+(p.week&&p.kind==='recap'?' · Week '+esc(p.week):'')+'</span>':'';
-  return '<article class="post db'+(p.kind?' k-'+p.kind:'')+'"><div class="pic">'+mon(+p.team||((i%6)+1))+'</div><div><div class="meta">'+(i===0?'<span class="new">NEW</span>':'')+tag+esc(ago(p.date))+'</div><h3>'+esc(p.title)+'</h3>'+body+'</div></article>';
+  return '<article class="post db'+(p.kind?' k-'+p.kind:'')+'"><div class="pic">'+mon(+p.team||((i%6)+1))+'</div><div><div class="meta">'+(i===0?'<span class="new">NEW</span>':'')+tag+esc(ago(p.date))+'</div><h3>'+esc(p.title)+'</h3>'+(p.image?'<img class="pimg" src="'+esc(p.image)+'" alt="'+esc(p.imageAlt||'')+'" loading="lazy" onerror="this.remove()">':'')+body+'</div></article>';
  }).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b)return;const a=b.closest('article'),open=b.dataset.o!=='1';
@@ -766,7 +769,7 @@ async function loadPast(prevId){
  try{while(id&&id!=='0'&&guard++<15){
   const [L,U,R,B]=await Promise.all([g('league/'+id),g('league/'+id+'/users'),g('league/'+id+'/rosters'),g('league/'+id+'/winners_bracket').catch(()=>[])]);
   const st=L.settings||{},un={};U.forEach(u=>un[u.user_id]=u);
-  const teams={},uids={};R.forEach(r=>{const u=un[r.owner_id]||{},dn=u.display_name||'',nm=WHO[dn.toLowerCase()]||dn||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||'Team '+nm,nm];uids[r.roster_id]=r.owner_id||nm});
+  const teams={},uids={};R.forEach(r=>{const u=un[r.owner_id]||{},dn=u.display_name||'',nm=WHO[dn.toLowerCase()]||dn||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||TEAMNAME[dn.toLowerCase()]||'Team '+nm,nm];uids[r.roster_id]=r.owner_id||nm});
   const done=Math.min(+st.last_scored_leg||17,17),n=Math.max(...R.map(r=>r.roster_id)),w=[null];
   const Ms=await Promise.all(Array.from({length:done},(_,i)=>g('league/'+id+'/matchups/'+(i+1)).catch(()=>[])));
   Ms.forEach(arr=>{const p=Array(n).fill(0),m=Array(n).fill(0);arr.forEach(x=>{p[x.roster_id-1]=+x.points||0;m[x.roster_id-1]=x.matchup_id||0});w.push([p,m])});
@@ -806,7 +809,7 @@ async function live(){
   for(let i=0;i<10&&+S.season>+L.season;i++){const ls=await g('user/868007722128429056/leagues/nfl/'+S.season).catch(()=>[]);const nx=(ls||[]).find(l=>l.previous_league_id===lid);if(!nx||!['in_season','post_season','complete'].includes(nx.status))break;lid=nx.league_id;L=await g('league/'+lid)}
   const [U,R,B]=await Promise.all([g('league/'+lid+'/users'),g('league/'+lid+'/rosters'),g('league/'+lid+'/winners_bracket')]);
   const st=L.settings||{},un={};U.forEach(u=>un[u.user_id]=u);
-  const teams={},uids={};R.forEach(r=>{const u=un[r.owner_id]||{},dn=u.display_name||'',h=WHO[dn.toLowerCase()]||dn||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||'Team '+h,h];uids[r.roster_id]=r.owner_id||h});
+  const teams={},uids={};R.forEach(r=>{const u=un[r.owner_id]||{},dn=u.display_name||'',h=WHO[dn.toLowerCase()]||dn||('Team '+r.roster_id);teams[r.roster_id]=[(u.metadata&&u.metadata.team_name||'').trim()||TEAMNAME[dn.toLowerCase()]||'Team '+h,h];uids[r.roster_id]=r.owner_id||h});
   const cur=Math.min(Math.max(+S.display_week||+S.week||1,1),17),done=Math.min(+st.last_scored_leg||cur-1,17);
   const n=Object.keys(teams).length,w=[null];
   const M=await Promise.all(Array.from({length:Math.max(cur,done)},(_,i)=>g('league/'+lid+'/matchups/'+(i+1))));
